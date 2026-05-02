@@ -32,12 +32,10 @@
 
   h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
 
-  /* Scrollbar */
   ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
   ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 3px; }
 
-  /* Canvas Partikel */
   #particleCanvas {
     position: fixed;
     top: 0; left: 0;
@@ -46,7 +44,7 @@
     pointer-events: none;
   }
 
-  /* Hero */
+  /* ===== HERO ===== */
   .hero-section {
     position: relative;
     min-height: 100vh;
@@ -144,7 +142,6 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Garis dekoratif */
   .deco-line {
     width: 80px;
     height: 3px;
@@ -153,7 +150,6 @@
     margin: 0 auto;
   }
 
-  /* Section umum */
   .section-wrap {
     position: relative;
     z-index: 1;
@@ -176,7 +172,7 @@
     font-weight: 300;
   }
 
-  /* Kartu fitur */
+  /* ===== FEATURE CARD ===== */
   .feature-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -217,7 +213,235 @@
     margin-bottom: 20px;
   }
 
-  /* Kartu QR */
+  /* ===== KIHJAR SECTION ===== */
+  .kihjar-section {
+    position: relative;
+    z-index: 1;
+    padding: 80px 20px 100px;
+    overflow: hidden;
+  }
+
+  .kihjar-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--bg) 0%, rgba(12,26,14,0.6) 30%, rgba(12,26,14,0.6) 70%, var(--bg) 100%);
+    z-index: 0;
+  }
+
+  .kihjar-bg-glow {
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.1;
+    pointer-events: none;
+  }
+
+  .kihjar-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .kihjar-image-wrap {
+    position: relative;
+  }
+
+  .kihjar-image-frame {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+    border: 2px solid var(--border);
+  }
+
+  .kihjar-image-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    aspect-ratio: 3/4;
+    filter: sepia(0.15) contrast(1.05) brightness(0.95);
+    transition: filter 0.6s ease, transform 0.6s ease;
+  }
+
+  .kihjar-image-frame:hover img {
+    filter: sepia(0) contrast(1.1) brightness(1);
+    transform: scale(1.03);
+  }
+
+  .kihjar-image-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(12,26,14,0.7) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .kihjar-image-name {
+    position: absolute;
+    bottom: 20px;
+    left: 24px;
+    right: 24px;
+    z-index: 2;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 1.3rem;
+    color: var(--fg);
+  }
+
+  .kihjar-image-name span {
+    display: block;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--accent);
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* Dekorasi di belakang gambar */
+  .kihjar-image-deco {
+    position: absolute;
+    width: 100%; height: 100%;
+    top: 16px; left: 16px;
+    border: 2px solid rgba(212,168,67,0.15);
+    border-radius: 24px;
+    z-index: -1;
+  }
+
+  .kihjar-content { display: flex; flex-direction: column; gap: 28px; }
+
+  .kihjar-quote-block {
+    position: relative;
+    padding: 28px 28px 28px 32px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    backdrop-filter: blur(16px);
+    overflow: hidden;
+  }
+
+  .kihjar-quote-block::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    border-radius: 2px 0 0 2px;
+  }
+
+  .kihjar-quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    color: var(--accent);
+    opacity: 0.2;
+    line-height: 1;
+    position: absolute;
+    top: 8px; right: 20px;
+  }
+
+  .kihjar-quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--fg);
+    position: relative;
+    z-index: 1;
+  }
+
+  .kihjar-quote-source {
+    font-size: 0.82rem;
+    color: var(--accent);
+    margin-top: 12px;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+
+  .kihjar-connection {
+    padding: 20px 24px;
+    background: rgba(45,138,78,0.08);
+    border: 1px solid rgba(45,138,78,0.2);
+    border-radius: 16px;
+  }
+
+  .kihjar-connection-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #4ade80;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .kihjar-connection p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .kihjar-connection strong {
+    color: var(--fg);
+    font-weight: 700;
+  }
+
+  .kihjar-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .pillar-item {
+    text-align: center;
+    padding: 20px 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.4s ease, border-color 0.4s ease;
+  }
+
+  .pillar-item:hover {
+    transform: translateY(-4px);
+    border-color: rgba(212,168,67,0.5);
+  }
+
+  .pillar-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 1.1rem;
+  }
+
+  .pillar-label {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 0.95rem;
+  }
+
+  .pillar-desc {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  /* ===== QR CARD ===== */
   .qr-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -308,19 +532,11 @@
     text-decoration: none;
   }
 
-  .qr-btn.guru-btn {
-    background: linear-gradient(135deg, #166534, #22c55e);
-    color: #fff;
-  }
-
-  .qr-btn.siswa-btn {
-    background: linear-gradient(135deg, #92400e, var(--accent));
-    color: #fff;
-  }
-
+  .qr-btn.guru-btn { background: linear-gradient(135deg, #166534, #22c55e); color: #fff; }
+  .qr-btn.siswa-btn { background: linear-gradient(135deg, #92400e, var(--accent)); color: #fff; }
   .qr-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
 
-  /* Statistik */
+  /* ===== STATISTIK ===== */
   .stat-number {
     font-family: 'Playfair Display', serif;
     font-size: clamp(2.5rem, 5vw, 3.5rem);
@@ -339,7 +555,7 @@
 
   .stat-card:hover { background: rgba(255,255,255,0.05); }
 
-  /* Timeline */
+  /* ===== TIMELINE ===== */
   .timeline-item {
     position: relative;
     padding-left: 40px;
@@ -359,7 +575,7 @@
     box-shadow: 0 0 12px rgba(212,168,67,0.4);
   }
 
-  /* Testimonial */
+  /* ===== TESTIMONIAL ===== */
   .testimonial-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -379,7 +595,7 @@
     line-height: 1;
   }
 
-  /* CTA Section */
+  /* ===== CTA ===== */
   .cta-section {
     position: relative;
     overflow: hidden;
@@ -403,7 +619,6 @@
     100% { transform: scale(1.3); opacity: 1; }
   }
 
-  /* Animasi scroll reveal */
   .reveal {
     opacity: 0;
     transform: translateY(40px);
@@ -415,12 +630,8 @@
     transform: translateY(0);
   }
 
-  /* Footer */
-  footer {
-    border-top: 1px solid rgba(255,255,255,0.05);
-  }
+  footer { border-top: 1px solid rgba(255,255,255,0.05); }
 
-  /* Animasi mengambang */
   @keyframes float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-15px); }
@@ -429,7 +640,6 @@
   .float-anim { animation: float 6s ease-in-out infinite; }
   .float-anim-delay { animation: float 6s ease-in-out 2s infinite; }
 
-  /* Toast */
   .toast {
     position: fixed;
     bottom: 30px;
@@ -448,7 +658,6 @@
 
   .toast.show { transform: translateX(-50%) translateY(0); }
 
-  /* Sparkle decoration */
   .sparkle {
     position: absolute;
     width: 4px; height: 4px;
@@ -462,6 +671,15 @@
     50% { opacity: 1; transform: scale(1); }
   }
 
+  @media (max-width: 768px) {
+    .kihjar-container {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .kihjar-image-wrap { max-width: 320px; margin: 0 auto; }
+    .kihjar-pillars { grid-template-columns: 1fr; gap: 10px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -472,12 +690,10 @@
 </head>
 <body>
 
-<!-- Partikel Canvas -->
 <canvas id="particleCanvas"></canvas>
 
 <!-- ========== HERO ========== -->
 <section class="hero-section" aria-label="Hero">
-  <!-- Sparkle dekoratif -->
   <div class="sparkle" style="top:15%;left:10%;animation-delay:0s;"></div>
   <div class="sparkle" style="top:25%;right:15%;animation-delay:0.8s;"></div>
   <div class="sparkle" style="top:60%;left:20%;animation-delay:1.6s;"></div>
@@ -505,14 +721,121 @@
       <a href="#akses" class="qr-btn guru-btn" style="margin-top:0;">
         <i class="fas fa-qrcode"></i> Akses Sekarang
       </a>
-      <a href="#fitur" class="qr-btn siswa-btn" style="margin-top:0;background:rgba(255,255,255,0.08);border:1px solid var(--border);">
-        <i class="fas fa-info-circle"></i> Pelajari Fitur
+      <a href="#kihjar" class="qr-btn siswa-btn" style="margin-top:0;background:rgba(255,255,255,0.08);border:1px solid var(--border);">
+        <i class="fas fa-book-open"></i> Filosofi Pendidikan
       </a>
     </div>
   </div>
 
   <div class="hero-scroll">
     <i class="fas fa-chevron-down"></i>
+  </div>
+</section>
+
+<!-- ========== KIHJAR DEWANTARA ========== -->
+<section class="kihjar-section" id="kihjar" aria-label="Ki Hajar Dewantara">
+  <div class="kihjar-bg-glow" style="background:var(--accent2);top:-200px;left:-200px;"></div>
+  <div class="kihjar-bg-glow" style="background:var(--accent);bottom:-200px;right:-200px;"></div>
+
+  <div class="kihjar-container">
+    <!-- Gambar Ki Hajar Dewantara -->
+    <div class="kihjar-image-wrap reveal">
+      <div class="kihjar-image-deco"></div>
+      <div class="kihjar-image-frame">
+        <img src="https://www.image2url.com/r2/default/images/1777694618349-e97981da-7d43-44ca-bee7-703b01c54601.webp"
+             alt="Ki Hajar Dewantara — Bapak Pendidikan Indonesia"
+             loading="lazy">
+        <div class="kihjar-image-name">
+          Ki Hajar Dewantara
+          <span>Bapak Pendidikan Indonesia — 1889–1959</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Konten Kutipan & Hubungan -->
+    <div class="kihjar-content">
+      <div class="reveal" style="transition-delay:0.1s;">
+        <div class="deco-line" style="margin:0 0 20px 0;"></div>
+        <h2 style="font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:900;line-height:1.15;">
+          Warisan Filsafat<br><span style="color:var(--accent);">Untuk Pendidikan Modern</span>
+        </h2>
+      </div>
+
+      <!-- Kutipan 1 -->
+      <div class="kihjar-quote-block reveal" style="transition-delay:0.2s;">
+        <div class="kihjar-quote-mark">"</div>
+        <p class="kihjar-quote-text">
+          "Maju atau terus maju, jangan mundur. Tinggal kita sama-sama mengisi kemerdekaan ini dengan mengembangkan kepandaian dan kebudayaan."
+        </p>
+        <p class="kihjar-quote-source">
+          <i class="fas fa-feather-alt" style="margin-right:6px;"></i>Ki Hajar Dewantara
+        </p>
+      </div>
+
+      <!-- Kutipan 2 -->
+      <div class="kihjar-quote-block reveal" style="transition-delay:0.3s;">
+        <div class="kihjar-quote-mark">"</div>
+        <p class="kihjar-quote-text">
+          "Pendidikan adalah perjuangan hidup seorang manusia sepanjang zaman, karena tiap-tiap saat ia memerlukan pembaharuan."
+        </p>
+        <p class="kihjar-quote-source">
+          <i class="fas fa-feather-alt" style="margin-right:6px;"></i>Ki Hajar Dewantara
+        </p>
+      </div>
+
+      <!-- Kutipan 3 - langsung terkait DAAISCORE -->
+      <div class="kihjar-quote-block reveal" style="transition-delay:0.4s;border-color:rgba(212,168,67,0.35);">
+        <div class="kihjar-quote-mark">"</div>
+        <p class="kihjar-quote-text">
+          "Untuk memajukan kebudayaan, kita harus membuka seluas-luasnya pengetahuan, memberi kesempatan kepada tiap-tiap manusia untuk mengembangkan bakatnya masing-masing."
+        </p>
+        <p class="kihjar-quote-source">
+          <i class="fas fa-feather-alt" style="margin-right:6px;"></i>Ki Hajar Dewantara
+        </p>
+      </div>
+
+      <!-- Hubungan dengan DAAISCORE -->
+      <div class="kihjar-connection reveal" style="transition-delay:0.5s;">
+        <div class="kihjar-connection-label">
+          <i class="fas fa-link"></i> Relevansi dengan DAAISCORE
+        </div>
+        <p>
+          DAAISCORE-BERSAMA-KOREK API mewujudkan visi Ki Hajar Dewantara di era digital. Platform ini <strong>membuka kesempatan seluas-luasnya</strong> bagi setiap siswa untuk mengembangkan bakatnya melalui ujian yang <strong>adil, akurat, dan tanpa diskriminasi</strong>. Sistem penilaian otomatis memastikan <strong>keadilan</strong> — setiap jawaban dinilai objektif, membuka jalan bagi <strong>pembaharuan</strong> mutu pendidikan secara berkelanjutan.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tiga Pilar Pendidikan Ki Hajar Dewantara -->
+  <div style="max-width:900px;margin:60px auto 0;position:relative;z-index:1;">
+    <h3 class="reveal" style="text-align:center;font-size:1.4rem;font-weight:900;margin-bottom:28px;">
+      Tiga Pilar <span style="color:var(--accent);">Taman Siswa</span> dalam DAAISCORE
+    </h3>
+    <div class="kihjar-pillars">
+      <div class="pillar-item reveal" style="transition-delay:0.1s;">
+        <div class="pillar-icon" style="background:rgba(239,68,68,0.12);color:#f87171;">
+          <i class="fas fa-heart"></i>
+        </div>
+        <div class="pillar-label" style="color:#f87171;">Ing Ngarso Sung Tulodo</div>
+        <div class="pillar-desc">Di depan menjadi teladan — Guru menetapkan standar soal berkualitas melalui Panel Guru</div>
+      </div>
+
+      <div class="pillar-item reveal" style="transition-delay:0.2s;">
+        <div class="pillar-icon" style="background:rgba(45,138,78,0.12);color:#4ade80;">
+          <i class="fas fa-hands-helping"></i>
+        </div>
+        <div class="pillar-label" style="color:#4ade80;">Ing Madya Mangun Karsa</div>
+        <div class="pillar-desc">Di tengah membangun semangat — Sistem mendampingi siswa mengerjakan ujian secara mandiri</div>
+      </div>
+
+      <div class="pillar-item reveal" style="transition-delay:0.3s;">
+        <div class="pillar-icon" style="background:rgba(212,168,67,0.12);color:var(--accent);">
+          <i class="fas fa-seedling"></i>
+        </div>
+        <div class="pillar-label" style="color:var(--accent);">Tut Wuri Handayani</div>
+        <div class="pillar-desc">Di belakang memberi dorongan — Analitik real-time mendorong perbaikan pembelajaran terus-menerus</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -654,7 +977,6 @@
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:32px;align-items:start;">
-      <!-- QR Guru -->
       <div class="qr-card guru reveal float-anim" style="transition-delay:0.1s;">
         <div class="qr-label guru-label">
           <i class="fas fa-chalkboard-teacher"></i> Panel Guru
@@ -672,7 +994,6 @@
         </a>
       </div>
 
-      <!-- QR Siswa -->
       <div class="qr-card siswa reveal float-anim-delay" style="transition-delay:0.2s;">
         <div class="qr-label siswa-label">
           <i class="fas fa-user-graduate"></i> Panel Siswa
@@ -783,7 +1104,7 @@
           </div>
           <div>
             <div style="font-weight:700;font-size:0.9rem;">Ahmad Prasetyo, M.Pd.</div>
-            <div style="color:var(--muted);font-size:0.78rem;">Wakil Kepala Sekolah, SMP Negeri 1 Bandung</div>
+            <div style="color:var(--muted);font-size:0.78rem;">Wakasek Kurikulum, SMP Negeri 1 Bandung</div>
           </div>
         </div>
       </div>
@@ -818,7 +1139,7 @@
         Mulai Digitalisasi Ujianmu
       </h2>
       <p style="color:var(--muted);max-width:550px;margin:0 auto 32px;line-height:1.7;font-size:0.95rem;">
-        DAAISCORE-BERSAMA-KOREK API tersedia gratis sebagai hadiah Hari Pendidikan Nasional 2025. Ayo bersama wujudkan pendidikan yang lebih modern.
+        DAAISCORE-BERSAMA-KOREK API tersedia gratis sebagai hadiah Hari Pendidikan Nasional 2025. Wujudkan semangat Ki Hajar Dewantara di era digital.
       </p>
       <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
         <a href="https://daaiscorekorekapi-png.github.io/panelguru/" target="_blank" rel="noopener noreferrer" class="qr-btn guru-btn" style="margin-top:0;">
@@ -829,7 +1150,7 @@
         </a>
       </div>
       <p style="color:var(--muted);font-size:0.78rem;margin-top:24px;opacity:0.6;">
-        Dibuat dengan <i class="fas fa-heart" style="color:var(--accent);"></i> untuk pendidikan Indonesia
+        Dibuat dengan <i class="fas fa-heart" style="color:var(--accent);"></i> untuk pendidikan Indonesia — Menghidupkan warisan Ki Hajar Dewantara
       </p>
     </div>
   </div>
@@ -846,7 +1167,7 @@
     </div>
     <p style="color:var(--muted);font-size:0.82rem;line-height:1.7;">
       Platform ujian berbasis digital untuk memperingati Hari Pendidikan Nasional 2025.<br>
-      Merdeka Belajar, Merdeka Berkarya.
+      "Merdeka Belajar, Merdeka Berkarya."
     </p>
     <div style="margin-top:20px;display:flex;justify-content:center;gap:20px;">
       <a href="https://daaiscorekorekapi-png.github.io/panelguru/" target="_blank" rel="noopener noreferrer" style="color:var(--muted);font-size:0.8rem;text-decoration:none;transition:color 0.3s;" onmouseover="this.style.color='var(--accent2)'" onmouseout="this.style.color='var(--muted)'">Panel Guru</a>
@@ -857,39 +1178,27 @@
   </div>
 </footer>
 
-<!-- Toast -->
 <div class="toast" id="toast"></div>
 
 <script>
-// ========== QR CODE GENERATOR ==========
+// ========== QR CODE ==========
 function generateQR() {
-  const guruUrl = 'https://daaiscorekorekapi-png.github.io/panelguru/';
-  const siswaUrl = 'https://daaiscorekorekapi-png.github.io/panelsiswa/';
-
-  // QR Code untuk Panel Guru
   new QRCode(document.getElementById('qrcodeGuru'), {
-    text: guruUrl,
-    width: 180,
-    height: 180,
-    colorDark: '#166534',
-    colorLight: '#ffffff',
+    text: 'https://daaiscorekorekapi-png.github.io/panelguru/',
+    width: 180, height: 180,
+    colorDark: '#166534', colorLight: '#ffffff',
     correctLevel: QRCode.CorrectLevel.H
   });
-
-  // QR Code untuk Panel Siswa
   new QRCode(document.getElementById('qrcodeSiswa'), {
-    text: siswaUrl,
-    width: 180,
-    height: 180,
-    colorDark: '#92400e',
-    colorLight: '#ffffff',
+    text: 'https://daaiscorekorekapi-png.github.io/panelsiswa/',
+    width: 180, height: 180,
+    colorDark: '#92400e', colorLight: '#ffffff',
     correctLevel: QRCode.CorrectLevel.H
   });
 }
-
 generateQR();
 
-// ========== PARTIKEL CANVAS ==========
+// ========== PARTIKEL ==========
 const canvas = document.getElementById('particleCanvas');
 const ctx = canvas.getContext('2d');
 let particles = [];
@@ -899,21 +1208,12 @@ function resizeCanvas() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 }
-
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
-
-// Track mouse untuk interaksi partikel
-document.addEventListener('mousemove', (e) => {
-  mouseX = e.clientX;
-  mouseY = e.clientY;
-});
+document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
 
 class Particle {
-  constructor() {
-    this.reset();
-  }
-
+  constructor() { this.reset(); }
   reset() {
     this.x = Math.random() * canvas.width;
     this.y = Math.random() * canvas.height;
@@ -921,32 +1221,22 @@ class Particle {
     this.speedX = (Math.random() - 0.5) * 0.4;
     this.speedY = (Math.random() - 0.5) * 0.4;
     this.opacity = Math.random() * 0.5 + 0.1;
-    // Warna campuran hijau dan emas
     const isGold = Math.random() > 0.65;
     this.r = isGold ? 212 : 45;
     this.g = isGold ? 168 : 138;
     this.b = isGold ? 67 : 78;
   }
-
   update() {
     this.x += this.speedX;
     this.y += this.speedY;
-
-    // Interaksi mouse halus
-    const dx = mouseX - this.x;
-    const dy = mouseY - this.y;
+    const dx = mouseX - this.x, dy = mouseY - this.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
     if (dist < 150) {
       const force = (150 - dist) / 150 * 0.02;
-      this.x -= dx * force;
-      this.y -= dy * force;
+      this.x -= dx * force; this.y -= dy * force;
     }
-
-    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
-      this.reset();
-    }
+    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
   }
-
   draw() {
     ctx.beginPath();
     ctx.arc(this.x, this.y, Math.max(0.1, this.size), 0, Math.PI * 2);
@@ -955,24 +1245,19 @@ class Particle {
   }
 }
 
-// Inisialisasi partikel
-const particleCount = Math.min(80, Math.floor(window.innerWidth * window.innerHeight / 15000));
-for (let i = 0; i < particleCount; i++) {
-  particles.push(new Particle());
-}
+const pCount = Math.min(80, Math.floor(window.innerWidth * window.innerHeight / 15000));
+for (let i = 0; i < pCount; i++) particles.push(new Particle());
 
 function drawConnections() {
   for (let i = 0; i < particles.length; i++) {
     for (let j = i + 1; j < particles.length; j++) {
-      const dx = particles[i].x - particles[j].x;
-      const dy = particles[i].y - particles[j].y;
+      const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist < 120) {
-        const opacity = (1 - dist / 120) * 0.08;
         ctx.beginPath();
         ctx.moveTo(particles[i].x, particles[i].y);
         ctx.lineTo(particles[j].x, particles[j].y);
-        ctx.strokeStyle = `rgba(212,168,67,${opacity})`;
+        ctx.strokeStyle = `rgba(212,168,67,${(1 - dist / 120) * 0.08})`;
         ctx.lineWidth = 0.5;
         ctx.stroke();
       }
@@ -982,69 +1267,40 @@ function drawConnections() {
 
 function animateParticles() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  particles.forEach(p => {
-    p.update();
-    p.draw();
-  });
+  particles.forEach(p => { p.update(); p.draw(); });
   drawConnections();
   requestAnimationFrame(animateParticles);
 }
-
 animateParticles();
 
 // ========== SCROLL REVEAL ==========
 const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-    }
-  });
+  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
 }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-// ========== ANIMASI ANGKA STATISTIK ==========
+// ========== ANIMASI ANGKA ==========
 const statObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
       const el = entry.target;
-      const target = parseInt(el.getAttribute('data-target'));
-      animateNumber(el, target);
+      animateNumber(el, parseInt(el.getAttribute('data-target')));
       statObserver.unobserve(el);
     }
   });
 }, { threshold: 0.5 });
-
 document.querySelectorAll('.stat-number[data-target]').forEach(el => statObserver.observe(el));
 
 function animateNumber(el, target) {
-  const duration = 2000;
-  const start = performance.now();
-  const format = target >= 1000;
-
+  const duration = 2000, start = performance.now();
   function step(now) {
-    const elapsed = now - start;
-    const progress = Math.min(elapsed / duration, 1);
-    // Easing: easeOutExpo
+    const progress = Math.min((now - start) / duration, 1);
     const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
     const current = Math.floor(eased * target);
-
-    if (format) {
-      el.textContent = current.toLocaleString('id-ID');
-    } else {
-      el.textContent = current;
-    }
-
-    if (progress < 1) {
-      requestAnimationFrame(step);
-    } else {
-      // Tambahkan "+" untuk angka besar
-      if (target >= 100) {
-        el.textContent = target.toLocaleString('id-ID') + (target === 99 ? '%' : '+');
-      }
-    }
+    el.textContent = current.toLocaleString('id-ID');
+    if (progress < 1) { requestAnimationFrame(step); }
+    else { el.textContent = target.toLocaleString('id-ID') + (target === 99 ? '%' : '+'); }
   }
-
   requestAnimationFrame(step);
 }
 
@@ -1052,22 +1308,12 @@ function animateNumber(el, target) {
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', function(e) {
     e.preventDefault();
-    const target = document.querySelector(this.getAttribute('href'));
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const t = document.querySelector(this.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 });
 
-// ========== TOAST (opsional, untuk interaksi) ==========
-function showToast(message) {
-  const toast = document.getElementById('toast');
-  toast.textContent = message;
-  toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 3000);
-}
-
-// ========== PARALLAX HALUS PADA HERO ==========
+// ========== PARALLAX HERO ==========
 window.addEventListener('scroll', () => {
   const scrollY = window.scrollY;
   const hero = document.querySelector('.hero-section');
@@ -1077,20 +1323,15 @@ window.addEventListener('scroll', () => {
   }
 });
 
-// ========== CURSOR GLOW EFFECT ==========
+// ========== CURSOR GLOW ==========
 const glowEl = document.createElement('div');
 glowEl.style.cssText = `
-  position: fixed;
-  width: 300px; height: 300px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(45,138,78,0.06), transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-  transform: translate(-50%, -50%);
-  transition: left 0.3s ease, top 0.3s ease;
+  position:fixed;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(45,138,78,0.06),transparent 70%);
+  pointer-events:none;z-index:0;transform:translate(-50%,-50%);
+  transition:left 0.3s ease,top 0.3s ease;
 `;
 document.body.appendChild(glowEl);
-
 document.addEventListener('mousemove', (e) => {
   glowEl.style.left = e.clientX + 'px';
   glowEl.style.top = e.clientY + 'px';
