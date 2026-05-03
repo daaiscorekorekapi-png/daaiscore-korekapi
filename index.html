@@ -1,1341 +1,918 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hari Pendidikan Nasional — DAAISCORE-BERSAMA-KOREK API</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<style>
-  :root {
-    --bg: #0c1a0e;
-    --fg: #f0f7f1;
-    --muted: #7a9b7e;
-    --accent: #d4a843;
-    --accent2: #2d8a4e;
-    --card: rgba(18, 42, 22, 0.85);
-    --border: rgba(212, 168, 67, 0.25);
-    --glow: rgba(45, 138, 78, 0.35);
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    background: var(--bg);
-    color: var(--fg);
-    overflow-x: hidden;
-  }
-
-  h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
-
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 3px; }
-
-  #particleCanvas {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  /* ===== HERO ===== */
-  .hero-section {
-    position: relative;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    text-align: center;
-    z-index: 1;
-    overflow: hidden;
-  }
-
-  .hero-section::before {
-    content: '';
-    position: absolute;
-    top: -50%; left: -50%;
-    width: 200%; height: 200%;
-    background: radial-gradient(ellipse at 30% 20%, var(--glow) 0%, transparent 50%),
-                radial-gradient(ellipse at 70% 80%, rgba(212,168,67,0.12) 0%, transparent 50%),
-                radial-gradient(ellipse at 50% 50%, rgba(45,138,78,0.08) 0%, transparent 70%);
-    animation: heroBgDrift 20s ease-in-out infinite alternate;
-  }
-
-  @keyframes heroBgDrift {
-    0% { transform: translate(0, 0) rotate(0deg); }
-    100% { transform: translate(30px, -20px) rotate(3deg); }
-  }
-
-  .hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 20px;
-    border: 1px solid var(--border);
-    border-radius: 50px;
-    background: rgba(212,168,67,0.08);
-    backdrop-filter: blur(10px);
-    font-size: 0.85rem;
-    color: var(--accent);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    animation: fadeSlideDown 1s ease-out 0.2s both;
-  }
-
-  .hero-title {
-    font-size: clamp(2.5rem, 7vw, 5.5rem);
-    font-weight: 900;
-    line-height: 1.05;
-    margin-top: 24px;
-    animation: fadeSlideDown 1s ease-out 0.5s both;
-  }
-
-  .hero-title .gold { color: var(--accent); }
-  .hero-title .green { color: var(--accent2); }
-
-  .hero-sub {
-    font-size: clamp(1rem, 2.2vw, 1.35rem);
-    color: var(--muted);
-    max-width: 680px;
-    margin-top: 20px;
-    font-weight: 300;
-    line-height: 1.7;
-    animation: fadeSlideDown 1s ease-out 0.8s both;
-  }
-
-  .hero-date {
-    margin-top: 32px;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--accent);
-    letter-spacing: 4px;
-    animation: fadeSlideDown 1s ease-out 1s both;
-  }
-
-  .hero-scroll {
-    position: absolute;
-    bottom: 40px;
-    animation: bounce 2s infinite, fadeSlideDown 1s ease-out 1.3s both;
-    color: var(--muted);
-    font-size: 1.5rem;
-  }
-
-  @keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(10px); }
-  }
-
-  @keyframes fadeSlideDown {
-    from { opacity: 0; transform: translateY(-30px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes fadeSlideUp {
-    from { opacity: 0; transform: translateY(40px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .deco-line {
-    width: 80px;
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    border-radius: 2px;
-    margin: 0 auto;
-  }
-
-  .section-wrap {
-    position: relative;
-    z-index: 1;
-    padding: 100px 20px;
-  }
-
-  .section-title {
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 900;
-    text-align: center;
-    margin-bottom: 12px;
-  }
-
-  .section-subtitle {
-    text-align: center;
-    color: var(--muted);
-    font-size: 1.05rem;
-    max-width: 600px;
-    margin: 0 auto 50px;
-    font-weight: 300;
-  }
-
-  /* ===== FEATURE CARD ===== */
-  .feature-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 36px 28px;
-    backdrop-filter: blur(16px);
-    transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .feature-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 3px;
-    background: linear-gradient(90deg, var(--accent2), var(--accent));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.5s ease;
-  }
-
-  .feature-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 60px rgba(45,138,78,0.15);
-    border-color: rgba(212,168,67,0.4);
-  }
-
-  .feature-card:hover::before { transform: scaleX(1); }
-
-  .feature-icon {
-    width: 56px; height: 56px;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.4rem;
-    margin-bottom: 20px;
-  }
-
-  /* ===== KIHJAR SECTION ===== */
-  .kihjar-section {
-    position: relative;
-    z-index: 1;
-    padding: 80px 20px 100px;
-    overflow: hidden;
-  }
-
-  .kihjar-section::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, var(--bg) 0%, rgba(12,26,14,0.6) 30%, rgba(12,26,14,0.6) 70%, var(--bg) 100%);
-    z-index: 0;
-  }
-
-  .kihjar-bg-glow {
-    position: absolute;
-    width: 500px; height: 500px;
-    border-radius: 50%;
-    filter: blur(120px);
-    opacity: 0.1;
-    pointer-events: none;
-  }
-
-  .kihjar-container {
-    position: relative;
-    z-index: 1;
-    max-width: 1100px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
-    align-items: center;
-  }
-
-  .kihjar-image-wrap {
-    position: relative;
-  }
-
-  .kihjar-image-frame {
-    position: relative;
-    border-radius: 24px;
-    overflow: hidden;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
-    border: 2px solid var(--border);
-  }
-
-  .kihjar-image-frame img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    aspect-ratio: 3/4;
-    filter: sepia(0.15) contrast(1.05) brightness(0.95);
-    transition: filter 0.6s ease, transform 0.6s ease;
-  }
-
-  .kihjar-image-frame:hover img {
-    filter: sepia(0) contrast(1.1) brightness(1);
-    transform: scale(1.03);
-  }
-
-  .kihjar-image-frame::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(12,26,14,0.7) 0%, transparent 50%);
-    pointer-events: none;
-  }
-
-  .kihjar-image-name {
-    position: absolute;
-    bottom: 20px;
-    left: 24px;
-    right: 24px;
-    z-index: 2;
-    font-family: 'Playfair Display', serif;
-    font-weight: 900;
-    font-size: 1.3rem;
-    color: var(--fg);
-  }
-
-  .kihjar-image-name span {
-    display: block;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 0.78rem;
-    font-weight: 400;
-    color: var(--accent);
-    margin-top: 4px;
-    letter-spacing: 1px;
-  }
-
-  /* Dekorasi di belakang gambar */
-  .kihjar-image-deco {
-    position: absolute;
-    width: 100%; height: 100%;
-    top: 16px; left: 16px;
-    border: 2px solid rgba(212,168,67,0.15);
-    border-radius: 24px;
-    z-index: -1;
-  }
-
-  .kihjar-content { display: flex; flex-direction: column; gap: 28px; }
-
-  .kihjar-quote-block {
-    position: relative;
-    padding: 28px 28px 28px 32px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    backdrop-filter: blur(16px);
-    overflow: hidden;
-  }
-
-  .kihjar-quote-block::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0;
-    width: 4px; height: 100%;
-    background: linear-gradient(180deg, var(--accent), var(--accent2));
-    border-radius: 2px 0 0 2px;
-  }
-
-  .kihjar-quote-mark {
-    font-family: 'Playfair Display', serif;
-    font-size: 3.5rem;
-    color: var(--accent);
-    opacity: 0.2;
-    line-height: 1;
-    position: absolute;
-    top: 8px; right: 20px;
-  }
-
-  .kihjar-quote-text {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(1.05rem, 2vw, 1.25rem);
-    font-weight: 700;
-    font-style: italic;
-    line-height: 1.7;
-    color: var(--fg);
-    position: relative;
-    z-index: 1;
-  }
-
-  .kihjar-quote-source {
-    font-size: 0.82rem;
-    color: var(--accent);
-    margin-top: 12px;
-    font-weight: 600;
-    position: relative;
-    z-index: 1;
-  }
-
-  .kihjar-connection {
-    padding: 20px 24px;
-    background: rgba(45,138,78,0.08);
-    border: 1px solid rgba(45,138,78,0.2);
-    border-radius: 16px;
-  }
-
-  .kihjar-connection-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #4ade80;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    margin-bottom: 10px;
-  }
-
-  .kihjar-connection p {
-    font-size: 0.9rem;
-    color: var(--muted);
-    line-height: 1.7;
-  }
-
-  .kihjar-connection strong {
-    color: var(--fg);
-    font-weight: 700;
-  }
-
-  .kihjar-pillars {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-
-  .pillar-item {
-    text-align: center;
-    padding: 20px 12px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    backdrop-filter: blur(10px);
-    transition: transform 0.4s ease, border-color 0.4s ease;
-  }
-
-  .pillar-item:hover {
-    transform: translateY(-4px);
-    border-color: rgba(212,168,67,0.5);
-  }
-
-  .pillar-icon {
-    width: 42px; height: 42px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 10px;
-    font-size: 1.1rem;
-  }
-
-  .pillar-label {
-    font-family: 'Playfair Display', serif;
-    font-weight: 900;
-    font-size: 0.95rem;
-  }
-
-  .pillar-desc {
-    font-size: 0.72rem;
-    color: var(--muted);
-    margin-top: 4px;
-    line-height: 1.5;
-  }
-
-  /* ===== QR CARD ===== */
-  .qr-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 40px 32px;
-    backdrop-filter: blur(20px);
-    text-align: center;
-    transition: transform 0.5s ease, box-shadow 0.5s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .qr-card::after {
-    content: '';
-    position: absolute;
-    width: 200px; height: 200px;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.2;
-    top: -60px; right: -60px;
-    pointer-events: none;
-    transition: opacity 0.5s;
-  }
-
-  .qr-card.guru::after { background: var(--accent2); }
-  .qr-card.siswa::after { background: var(--accent); }
-
-  .qr-card:hover {
-    transform: translateY(-10px) scale(1.02);
-    box-shadow: 0 30px 80px rgba(0,0,0,0.3);
-  }
-  .qr-card:hover::after { opacity: 0.35; }
-
-  .qr-wrapper {
-    display: inline-block;
-    padding: 16px;
-    background: #fff;
-    border-radius: 16px;
-    margin: 20px 0;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-    position: relative;
-  }
-
-  .qr-wrapper::before {
-    content: '';
-    position: absolute;
-    inset: -3px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    z-index: -1;
-  }
-
-  .qr-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 16px;
-    border-radius: 50px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-
-  .qr-label.guru-label { background: rgba(45,138,78,0.2); color: #4ade80; }
-  .qr-label.siswa-label { background: rgba(212,168,67,0.2); color: var(--accent); }
-
-  .qr-link-text {
-    font-size: 0.72rem;
-    color: var(--muted);
-    word-break: break-all;
-    margin-top: 12px;
-    opacity: 0.7;
-  }
-
-  .qr-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 28px;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 0.9rem;
-    border: none;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin-top: 16px;
-    text-decoration: none;
-  }
-
-  .qr-btn.guru-btn { background: linear-gradient(135deg, #166534, #22c55e); color: #fff; }
-  .qr-btn.siswa-btn { background: linear-gradient(135deg, #92400e, var(--accent)); color: #fff; }
-  .qr-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
-
-  /* ===== STATISTIK ===== */
-  .stat-number {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(2.5rem, 5vw, 3.5rem);
-    font-weight: 900;
-    line-height: 1;
-  }
-
-  .stat-card {
-    text-align: center;
-    padding: 32px 20px;
-    border-radius: 16px;
-    background: rgba(255,255,255,0.02);
-    border: 1px solid rgba(255,255,255,0.05);
-    transition: background 0.3s;
-  }
-
-  .stat-card:hover { background: rgba(255,255,255,0.05); }
-
-  /* ===== TIMELINE ===== */
-  .timeline-item {
-    position: relative;
-    padding-left: 40px;
-    padding-bottom: 40px;
-    border-left: 2px solid rgba(212,168,67,0.2);
-  }
-
-  .timeline-item:last-child { padding-bottom: 0; }
-
-  .timeline-dot {
-    position: absolute;
-    left: -9px; top: 4px;
-    width: 16px; height: 16px;
-    border-radius: 50%;
-    background: var(--accent);
-    border: 3px solid var(--bg);
-    box-shadow: 0 0 12px rgba(212,168,67,0.4);
-  }
-
-  /* ===== TESTIMONIAL ===== */
-  .testimonial-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 32px;
-    backdrop-filter: blur(16px);
-    position: relative;
-  }
-
-  .testimonial-card .quote-mark {
-    position: absolute;
-    top: 16px; left: 24px;
-    font-size: 4rem;
-    font-family: 'Playfair Display', serif;
-    color: var(--accent);
-    opacity: 0.15;
-    line-height: 1;
-  }
-
-  /* ===== CTA ===== */
-  .cta-section {
-    position: relative;
-    overflow: hidden;
-    border-radius: 32px;
-    background: linear-gradient(135deg, #0d2818, #1a3a2a, #0d2818);
-    border: 1px solid var(--border);
-  }
-
-  .cta-section::before {
-    content: '';
-    position: absolute;
-    width: 400px; height: 400px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(212,168,67,0.12), transparent 70%);
-    top: -100px; right: -100px;
-    animation: pulseGlow 4s ease-in-out infinite alternate;
-  }
-
-  @keyframes pulseGlow {
-    0% { transform: scale(1); opacity: 0.6; }
-    100% { transform: scale(1.3); opacity: 1; }
-  }
-
-  .reveal {
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 0.8s ease, transform 0.8s ease;
-  }
-
-  .reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  footer { border-top: 1px solid rgba(255,255,255,0.05); }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-15px); }
-  }
-
-  .float-anim { animation: float 6s ease-in-out infinite; }
-  .float-anim-delay { animation: float 6s ease-in-out 2s infinite; }
-
-  .toast {
-    position: fixed;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    background: var(--accent2);
-    color: #fff;
-    padding: 14px 28px;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 0.9rem;
-    z-index: 9999;
-    transition: transform 0.4s ease;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-  }
-
-  .toast.show { transform: translateX(-50%) translateY(0); }
-
-  .sparkle {
-    position: absolute;
-    width: 4px; height: 4px;
-    background: var(--accent);
-    border-radius: 50%;
-    animation: sparkleAnim 3s ease-in-out infinite;
-  }
-
-  @keyframes sparkleAnim {
-    0%, 100% { opacity: 0; transform: scale(0); }
-    50% { opacity: 1; transform: scale(1); }
-  }
-
-  @media (max-width: 768px) {
-    .kihjar-container {
-      grid-template-columns: 1fr;
-      gap: 40px;
-    }
-    .kihjar-image-wrap { max-width: 320px; margin: 0 auto; }
-    .kihjar-pillars { grid-template-columns: 1fr; gap: 10px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Digital DAAI SCORE - KOREK API 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { jakarta:['Plus Jakarta Sans','sans-serif'], playfair:['Playfair Display','serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        *{font-family:'Plus Jakarta Sans',sans-serif;margin:0;padding:0;box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        ::-webkit-scrollbar{width:5px}
+        ::-webkit-scrollbar-track{background:#0a0a0a}
+        ::-webkit-scrollbar-thumb{background:#dc2626;border-radius:10px}
+
+        /* === ANIMATIONS === */
+        @keyframes heroGradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+        @keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-20px) rotate(2deg)}}
+        @keyframes float2{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-15px) rotate(-3deg)}}
+        @keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+        @keyframes pulse-ring{0%{transform:scale(0.8);opacity:1}100%{transform:scale(2.5);opacity:0}}
+        @keyframes rotate-slow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+        @keyframes dash{to{stroke-dashoffset:0}}
+        @keyframes revealUp{from{opacity:0;transform:translateY(60px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+        @keyframes revealLeft{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:translateX(0)}}
+        @keyframes revealRight{from{opacity:0;transform:translateX(80px)}to{opacity:1;transform:translateX(0)}}
+        @keyframes scanLine{0%{top:-5%}100%{top:105%}}
+        @keyframes textGlow{0%,100%{text-shadow:0 0 20px rgba(220,38,38,0.3)}50%{text-shadow:0 0 40px rgba(220,38,38,0.6),0 0 80px rgba(220,38,38,0.2)}}
+        @keyframes borderRotate{from{--angle:0deg}to{--angle:360deg}}
+        @keyframes particleFloat{
+            0%{transform:translateY(100vh) translateX(0) scale(0);opacity:0}
+            10%{opacity:1;scale:1}
+            90%{opacity:0.5}
+            100%{transform:translateY(-10vh) translateX(var(--drift)) scale(0.5);opacity:0}
+        }
+        @keyframes typewriter{from{width:0}to{width:100%}}
+        @keyframes blink{50%{border-color:transparent}}
+        @keyframes scaleIn{from{opacity:0;transform:scale(0.6) rotate(-5deg)}to{opacity:1;transform:scale(1) rotate(0deg)}}
+        @keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+        .anim-shimmer{
+            background:linear-gradient(90deg,#fff 0%,#fca5a5 25%,#fff 50%,#fca5a5 75%,#fff 100%);
+            background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+            animation:shimmer 4s linear infinite;
+        }
+        .anim-text-glow{animation:textGlow 3s ease-in-out infinite}
+        .anim-float{animation:float 6s ease-in-out infinite}
+        .anim-float2{animation:float2 5s ease-in-out infinite}
+        .anim-rotate{animation:rotate-slow 30s linear infinite}
+
+        .hero-bg{
+            background:linear-gradient(-45deg,#1a0000,#450a0a,#7f1d1d,#991b1b,#450a0a,#1a0000);
+            background-size:400% 400%;animation:heroGradient 15s ease infinite;
+        }
+
+        .glass{background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.08)}
+        .glass-strong{background:rgba(255,255,255,0.08);backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,0.12)}
+        .glass-white{background:rgba(255,255,255,0.95);backdrop-filter:blur(20px);border:1px solid rgba(0,0,0,0.05)}
+
+        .hover-lift{transition:all 0.5s cubic-bezier(0.23,1,0.32,1)}
+        .hover-lift:hover{transform:translateY(-12px) scale(1.02);box-shadow:0 30px 60px -15px rgba(220,38,38,0.3)}
+
+        .border-glow{position:relative}
+        .border-glow::before{
+            content:'';position:absolute;inset:-2px;border-radius:inherit;padding:2px;
+            background:conic-gradient(from var(--angle,0deg),#dc2626,#fca5a5,transparent,#fca5a5,#dc2626);
+            -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+            -webkit-mask-composite:xor;mask-composite:exclude;
+            animation:borderRotate 4s linear infinite;
+        }
+        @property --angle{syntax:'<angle>';initial-value:0deg;inherits:false}
+
+        .particle{
+            position:absolute;width:var(--size);height:var(--size);border-radius:50%;
+            background:var(--color);opacity:0;
+            animation:particleFloat var(--duration) var(--delay) infinite linear;
+        }
+
+        .marquee-track{animation:marquee 30s linear infinite}
+        .marquee-track:hover{animation-play-state:paused}
+
+        .reveal{opacity:0;transform:translateY(50px);transition:all 0.9s cubic-bezier(0.23,1,0.32,1)}
+        .reveal.visible{opacity:1;transform:translateY(0)}
+
+        .img-reveal{overflow:hidden;position:relative}
+        .img-reveal::after{
+            content:'';position:absolute;inset:0;
+            background:linear-gradient(135deg,#7f1d1d,#dc2626);
+            transform:scaleX(1);transform-origin:left;transition:transform 0.8s cubic-bezier(0.77,0,0.175,1);
+        }
+        .img-reveal.visible::after{transform:scaleX(0);transform-origin:right}
+
+        .toast{
+            position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);
+            background:linear-gradient(135deg,#1e293b,#0f172a);color:#fff;padding:14px 28px;
+            border-radius:16px;font-size:13px;font-weight:600;z-index:9999;
+            transition:transform 0.5s cubic-bezier(0.23,1,0.32,1);
+            box-shadow:0 20px 60px rgba(0,0,0,0.4);border:1px solid rgba(220,38,38,0.3);
+        }
+        .toast.show{transform:translateX(-50%) translateY(0)}
+
+        .step-connector{position:relative}
+        .step-connector::after{
+            content:'';position:absolute;top:50%;right:-24px;width:48px;height:2px;
+            background:linear-gradient(90deg,#dc2626,transparent);
+        }
+        @media(max-width:768px){.step-connector::after{display:none}}
+    </style>
 </head>
-<body>
+<body class="bg-[#0a0a0a] text-white overflow-x-hidden">
 
-<canvas id="particleCanvas"></canvas>
+<div id="toast" class="toast"><i class="fas fa-check-circle mr-2 text-green-400"></i><span id="toast-msg"></span></div>
+
+<!-- ========== NAVBAR ========== -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-700">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+            <a href="#beranda" class="flex items-center gap-3 group">
+                <div class="relative">
+                    <div class="w-11 h-11 bg-gradient-to-br from-red-500 to-red-700 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-red-500/30">
+                        <i class="fas fa-graduation-cap text-white text-lg"></i>
+                    </div>
+                    <div class="absolute inset-0 bg-red-500 rounded-xl animate-ping opacity-20"></div>
+                </div>
+                <div class="leading-tight">
+                    <span class="font-extrabold text-sm text-white tracking-wide">DAAI SCORE</span>
+                    <span class="block text-[10px] text-red-400 font-bold tracking-[0.2em]">KOREK API</span>
+                </div>
+            </a>
+            <div class="hidden lg:flex items-center gap-1">
+                <a href="#beranda" class="nav-link px-4 py-2 text-white/60 hover:text-white text-xs font-semibold tracking-wide hover:bg-white/5 rounded-lg transition-all">Beranda</a>
+                <a href="#tentang" class="nav-link px-4 py-2 text-white/60 hover:text-white text-xs font-semibold tracking-wide hover:bg-white/5 rounded-lg transition-all">Tentang</a>
+                <a href="#kihajar" class="nav-link px-4 py-2 text-white/60 hover:text-white text-xs font-semibold tracking-wide hover:bg-white/5 rounded-lg transition-all">Ki Hajar</a>
+                <a href="#alur" class="nav-link px-4 py-2 text-white/60 hover:text-white text-xs font-semibold tracking-wide hover:bg-white/5 rounded-lg transition-all">Alur</a>
+                <a href="#galeri" class="nav-link px-4 py-2 text-white/60 hover:text-white text-xs font-semibold tracking-wide hover:bg-white/5 rounded-lg transition-all">Galeri</a>
+                <a href="#barcode" class="nav-link px-4 py-2 text-white/60 hover:text-white text-xs font-semibold tracking-wide hover:bg-white/5 rounded-lg transition-all">Barcode</a>
+                <div class="w-px h-5 bg-white/10 mx-2"></div>
+                <a href="https://kecamataanmajalengka-beep.github.io/korekapi/" target="_blank" class="ml-2 bg-gradient-to-r from-red-600 to-red-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:from-red-500 hover:to-red-600 transition-all hover:shadow-lg hover:shadow-red-500/30 hover:scale-105 flex items-center gap-2">
+                    <i class="fas fa-fire"></i> Korek API
+                </a>
+                <a href="https://daaiscorekorekapi-png.github.io/panelguru/" target="_blank" class="glass text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-white/10 transition-all hover:scale-105 flex items-center gap-2">
+                    <i class="fas fa-chalkboard-teacher"></i> Panel Guru
+                </a>
+            </div>
+            <button class="lg:hidden text-white text-xl w-10 h-10 glass rounded-xl flex items-center justify-center" onclick="toggleMenu()">
+                <i class="fas fa-bars" id="menu-icon"></i>
+            </button>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden mx-4 mb-4 glass-strong rounded-2xl p-6 space-y-1">
+        <a href="#beranda" class="block px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 rounded-xl text-sm font-semibold transition-all" onclick="toggleMenu()">Beranda</a>
+        <a href="#tentang" class="block px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 rounded-xl text-sm font-semibold transition-all" onclick="toggleMenu()">Tentang</a>
+        <a href="#kihajar" class="block px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 rounded-xl text-sm font-semibold transition-all" onclick="toggleMenu()">Ki Hajar Dewantara</a>
+        <a href="#alur" class="block px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 rounded-xl text-sm font-semibold transition-all" onclick="toggleMenu()">Alur Ujian</a>
+        <a href="#galeri" class="block px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 rounded-xl text-sm font-semibold transition-all" onclick="toggleMenu()">Galeri</a>
+        <a href="#barcode" class="block px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 rounded-xl text-sm font-semibold transition-all" onclick="toggleMenu()">Barcode</a>
+        <div class="pt-3 flex flex-col gap-2">
+            <a href="https://kecamataanmajalengka-beep.github.io/korekapi/" target="_blank" class="bg-gradient-to-r from-red-600 to-red-700 text-white px-5 py-3 rounded-xl text-sm font-bold text-center"><i class="fas fa-fire mr-2"></i>Korek API</a>
+            <a href="https://daaiscorekorekapi-png.github.io/panelguru/" target="_blank" class="glass text-white px-5 py-3 rounded-xl text-sm font-bold text-center"><i class="fas fa-chalkboard-teacher mr-2"></i>Panel Guru</a>
+        </div>
+    </div>
+</nav>
 
 <!-- ========== HERO ========== -->
-<section class="hero-section" aria-label="Hero">
-  <div class="sparkle" style="top:15%;left:10%;animation-delay:0s;"></div>
-  <div class="sparkle" style="top:25%;right:15%;animation-delay:0.8s;"></div>
-  <div class="sparkle" style="top:60%;left:20%;animation-delay:1.6s;"></div>
-  <div class="sparkle" style="top:70%;right:25%;animation-delay:2.2s;"></div>
-  <div class="sparkle" style="top:40%;left:5%;animation-delay:0.4s;width:6px;height:6px;"></div>
-  <div class="sparkle" style="top:80%;right:10%;animation-delay:1.2s;width:5px;height:5px;"></div>
+<section id="beranda" class="hero-bg relative min-h-screen flex items-center justify-center overflow-hidden">
+    <!-- Particles -->
+    <div class="absolute inset-0 pointer-events-none" id="particles"></div>
+    <!-- Grid overlay -->
+    <div class="absolute inset-0 opacity-[0.03]" style="background-image:linear-gradient(rgba(255,255,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.1) 1px,transparent 1px);background-size:60px 60px"></div>
+    <!-- Radial light -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-red-600/10 rounded-full blur-[120px]"></div>
+    <div class="absolute top-20 right-20 w-[400px] h-[400px] bg-yellow-500/5 rounded-full blur-[100px]"></div>
 
-  <div style="position:relative;z-index:2;">
-    <div class="hero-badge">
-      <i class="fas fa-award"></i>
-      Hadiah Hari Pendidikan Nasional
+    <!-- Rotating Text Circle -->
+    <div class="absolute top-28 right-6 md:right-16 anim-rotate opacity-30">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+            <defs><path id="cp" d="M70,70 m-55,0 a55,55 0 1,1 110,0 a55,55 0 1,1 -110,0"/></defs>
+            <text fill="white" font-size="9.5" font-weight="700" letter-spacing="5">
+                <textPath href="#cp">HARDIKNAS 2026 • DAAI SCORE • KOREK API • DIGITAL •</textPath>
+            </text>
+        </svg>
     </div>
-    <h1 class="hero-title">
-      <span class="green">Merdeka</span> Belajar<br>
-      Bersama <span class="gold">DAAISCORE</span>
-    </h1>
-    <p class="hero-sub">
-      Ujian berbasis digital terdepan untuk guru dan siswa Indonesia.
-      Menghadirkan pengalaman asesmen yang adil, transparan, dan penuh inovasi di era pendidikan modern.
-    </p>
-    <div class="hero-date">
-      <i class="far fa-calendar-alt" style="margin-right:8px;"></i>2 MEI 2025
+    <div class="absolute bottom-28 left-6 md:left-16 anim-rotate opacity-20" style="animation-direction:reverse;animation-duration:25s">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+            <defs><path id="cp2" d="M50,50 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0"/></defs>
+            <text fill="white" font-size="8" font-weight="600" letter-spacing="4">
+                <textPath href="#cp2">TUT WURI HANDAYANI • MERDEKA BELAJAR •</textPath>
+            </text>
+        </svg>
     </div>
-    <div style="margin-top:40px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap;animation:fadeSlideDown 1s ease-out 1.2s both;">
-      <a href="#akses" class="qr-btn guru-btn" style="margin-top:0;">
-        <i class="fas fa-qrcode"></i> Akses Sekarang
-      </a>
-      <a href="#kihjar" class="qr-btn siswa-btn" style="margin-top:0;background:rgba(255,255,255,0.08);border:1px solid var(--border);">
-        <i class="fas fa-book-open"></i> Filosofi Pendidikan
-      </a>
-    </div>
-  </div>
 
-  <div class="hero-scroll">
-    <i class="fas fa-chevron-down"></i>
-  </div>
+    <!-- Floating geometric shapes -->
+    <div class="absolute top-1/4 left-[10%] w-20 h-20 border border-white/5 rounded-2xl anim-float rotate-12"></div>
+    <div class="absolute top-1/3 right-[15%] w-14 h-14 border border-red-500/10 rounded-full anim-float2"></div>
+    <div class="absolute bottom-1/4 left-[20%] w-8 h-8 bg-red-500/10 rounded-lg anim-float" style="animation-delay:2s"></div>
+    <div class="absolute bottom-1/3 right-[10%] w-24 h-24 border border-white/5 rounded-3xl anim-float2" style="animation-delay:1s"></div>
+
+    <div class="relative z-10 text-center px-6 max-w-6xl mx-auto pt-24 pb-16">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-3 glass-strong px-6 py-2.5 rounded-full mb-8" style="animation:revealUp 0.8s ease 0.1s both">
+            <span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400"></span></span>
+            <span class="text-white/80 text-[11px] font-bold tracking-[0.25em] uppercase">Hari Pendidikan Nasional • 2 Mei 2026</span>
+        </div>
+
+        <!-- Main Heading -->
+        <div style="animation:revealUp 0.8s ease 0.3s both">
+            <p class="text-white/40 text-sm md:text-base font-semibold tracking-[0.3em] uppercase mb-4">Ujian Digital Bersama</p>
+            <h1 class="font-playfair text-5xl md:text-7xl lg:text-[110px] font-black leading-[0.9] tracking-tight mb-2">
+                <span class="text-white">DAAI</span>
+            </h1>
+            <h1 class="font-playfair text-5xl md:text-7xl lg:text-[110px] font-black leading-[0.9] tracking-tight anim-shimmer mb-6">
+                SCORE
+            </h1>
+            <div class="flex items-center justify-center gap-4 md:gap-6 my-8">
+                <div class="h-px flex-1 max-w-[100px] bg-gradient-to-r from-transparent to-red-500/50"></div>
+                <span class="text-red-400 font-extrabold text-lg md:text-2xl tracking-[0.5em]">KOREK API</span>
+                <div class="h-px flex-1 max-w-[100px] bg-gradient-to-l from-transparent to-red-500/50"></div>
+            </div>
+        </div>
+
+        <p class="text-white/50 text-sm md:text-lg max-w-2xl mx-auto mb-12 leading-relaxed font-light" style="animation:revealUp 0.8s ease 0.5s both">
+            Mewujudkan pendidikan yang <span class="text-white font-semibold">merdeka</span>, 
+            <span class="text-white font-semibold">berkarakter</span>, dan 
+            <span class="text-white font-semibold">berbasis teknologi</span> — 
+            Membara semangat belajar seperti api yang tak pernah padam.
+        </p>
+
+        <!-- CTA -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16" style="animation:revealUp 0.8s ease 0.7s both">
+            <a href="https://kecamataanmajalengka-beep.github.io/korekapi/" target="_blank"
+               class="group relative bg-gradient-to-r from-red-600 via-red-500 to-red-600 text-white px-10 py-4 rounded-2xl font-extrabold text-sm tracking-wide hover:shadow-2xl hover:shadow-red-500/40 transition-all hover:scale-105 flex items-center gap-3 overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-r from-red-500 via-yellow-500 to-red-500 opacity-0 group-hover:opacity-20 transition-opacity duration-500"></div>
+                <i class="fas fa-fire text-lg relative z-10"></i>
+                <span class="relative z-10">Buka Korek API</span>
+                <i class="fas fa-arrow-right relative z-10 group-hover:translate-x-1.5 transition-transform"></i>
+            </a>
+            <a href="https://daaiscorekorekapi-png.github.io/panelguru/" target="_blank"
+               class="group glass-strong text-white px-10 py-4 rounded-2xl font-extrabold text-sm tracking-wide hover:bg-white/12 transition-all hover:scale-105 flex items-center gap-3 border-glow rounded-2xl">
+                <i class="fas fa-chalkboard-teacher text-lg"></i>
+                <span>Panel Guru</span>
+                <i class="fas fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
+            </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-3 md:gap-6 max-w-lg mx-auto" style="animation:revealUp 0.8s ease 0.9s both">
+            <div class="glass-strong rounded-2xl p-4 md:p-6 hover-lift">
+                <div class="text-3xl md:text-4xl font-black text-white counter-num" data-target="2026">0</div>
+                <div class="text-white/30 text-[10px] md:text-xs font-bold tracking-widest mt-1">TAHUN</div>
+            </div>
+            <div class="glass-strong rounded-2xl p-4 md:p-6 hover-lift">
+                <div class="text-3xl md:text-4xl font-black text-white counter-num" data-target="100">0</div>
+                <div class="text-white/30 text-[10px] md:text-xs font-bold tracking-widest mt-1">% DIGITAL</div>
+            </div>
+            <div class="glass-strong rounded-2xl p-4 md:p-6 hover-lift">
+                <div class="text-3xl md:text-4xl font-black text-white counter-num" data-target="24">0</div>
+                <div class="text-white/30 text-[10px] md:text-xs font-bold tracking-widest mt-1">JAM ONLINE</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3">
+        <span class="text-white/20 text-[10px] tracking-[0.3em] uppercase">Scroll</span>
+        <div class="w-6 h-10 border-2 border-white/20 rounded-full flex justify-center pt-2">
+            <div class="w-1 h-2.5 bg-white/40 rounded-full animate-bounce"></div>
+        </div>
+    </div>
 </section>
 
-<!-- ========== KIHJAR DEWANTARA ========== -->
-<section class="kihjar-section" id="kihjar" aria-label="Ki Hajar Dewantara">
-  <div class="kihjar-bg-glow" style="background:var(--accent2);top:-200px;left:-200px;"></div>
-  <div class="kihjar-bg-glow" style="background:var(--accent);bottom:-200px;right:-200px;"></div>
-
-  <div class="kihjar-container">
-    <!-- Gambar Ki Hajar Dewantara -->
-    <div class="kihjar-image-wrap reveal">
-      <div class="kihjar-image-deco"></div>
-      <div class="kihjar-image-frame">
-        <img src="https://www.image2url.com/r2/default/images/1777694618349-e97981da-7d43-44ca-bee7-703b01c54601.webp"
-             alt="Ki Hajar Dewantara — Bapak Pendidikan Indonesia"
-             loading="lazy">
-        <div class="kihjar-image-name">
-          Ki Hajar Dewantara
-          <span>Bapak Pendidikan Indonesia — 1889–1959</span>
-        </div>
-      </div>
+<!-- ========== MARQUEE ========== -->
+<div class="bg-red-600 py-3 overflow-hidden relative">
+    <div class="flex whitespace-nowrap marquee-track">
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">HARDIKNAS 2026</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">DAAI SCORE</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">KOREK API</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">TUT WURI HANDAYANI</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">MERDEKA BELAJAR</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">UJIAN DIGITAL</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">KECAMATAN MAJALENGKA</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <!-- Duplicate for seamless loop -->
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">HARDIKNAS 2026</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">DAAI SCORE</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">KOREK API</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">TUT WURI HANDAYANI</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">MERDEKA BELAJAR</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">UJIAN DIGITAL</span>
+        <span class="text-white/40 mx-4">✦</span>
+        <span class="text-white/90 text-xs font-bold tracking-[0.3em] mx-8">KECAMATAN MAJALENGKA</span>
+        <span class="text-white/40 mx-4">✦</span>
     </div>
+</div>
 
-    <!-- Konten Kutipan & Hubungan -->
-    <div class="kihjar-content">
-      <div class="reveal" style="transition-delay:0.1s;">
-        <div class="deco-line" style="margin:0 0 20px 0;"></div>
-        <h2 style="font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:900;line-height:1.15;">
-          Warisan Filsafat<br><span style="color:var(--accent);">Untuk Pendidikan Modern</span>
+<!-- ========== TENTANG ========== -->
+<section id="tentang" class="py-28 px-6 relative overflow-hidden bg-[#0a0a0a]">
+    <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-red-500/20 to-transparent"></div>
+    <div class="absolute -top-40 -right-40 w-[500px] h-[500px] bg-red-900/10 rounded-full blur-[150px]"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+        <div class="text-center mb-20 reveal">
+            <span class="text-red-500 text-[11px] font-bold tracking-[0.4em] uppercase block mb-4">Informasi Resmi</span>
+            <h2 class="font-playfair text-4xl md:text-6xl font-black text-white tracking-tight">
+                Tentang Ujian <span class="text-red-500 anim-text-glow">Digital</span>
+            </h2>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <!-- Image -->
+            <div class="reveal relative">
+                <div class="absolute -inset-6 bg-gradient-to-br from-red-600/20 via-red-900/10 to-transparent rounded-[40px] blur-sm"></div>
+                <div class="img-reveal relative rounded-3xl overflow-hidden shadow-2xl shadow-red-900/20 border border-white/5">
+                    <img src="https://www.image2url.com/r2/default/images/1777789604412-cbd93e7b-337d-4549-8996-a5a9b30feb80.png" 
+                         alt="DAAI SCORE KOREK API" class="w-full object-cover" style="max-height:480px">
+                </div>
+                <!-- Floating badge -->
+                <div class="absolute -bottom-5 -right-3 md:-right-6 bg-gradient-to-br from-red-600 to-red-800 text-white px-6 py-4 rounded-2xl shadow-2xl shadow-red-900/40 anim-float" style="animation-delay:1s">
+                    <div class="text-[10px] font-bold tracking-widest opacity-70">EDISI</div>
+                    <div class="text-3xl font-black">2026</div>
+                </div>
+                <!-- Decorative corner -->
+                <div class="absolute -top-4 -left-4 w-20 h-20 border-t-2 border-l-2 border-red-500/30 rounded-tl-3xl"></div>
+            </div>
+
+            <!-- Content -->
+            <div class="space-y-5 reveal" style="transition-delay:0.2s">
+                <p class="text-white/50 text-sm leading-relaxed mb-6">
+                    DAAI SCORE - KOREK API adalah platform ujian digital yang dirancang khusus untuk memenuhi kebutuhan evaluasi pendidikan modern di era transformasi digital, dipersembahkan dalam semangat Hari Pendidikan Nasional 2026.
+                </p>
+                <div class="group flex items-start gap-5 p-5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 hover:border-red-500/20 transition-all duration-500">
+                    <div class="w-14 h-14 bg-gradient-to-br from-red-500/20 to-red-600/5 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform border border-red-500/10">
+                        <i class="fas fa-laptop-code text-red-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white mb-1.5">Ujian Berbasis Web</h3>
+                        <p class="text-white/40 text-xs leading-relaxed">Akses melalui browser tanpa instalasi — kompatibel dengan semua perangkat.</p>
+                    </div>
+                </div>
+                <div class="group flex items-start gap-5 p-5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 hover:border-red-500/20 transition-all duration-500">
+                    <div class="w-14 h-14 bg-gradient-to-br from-red-500/20 to-red-600/5 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform border border-red-500/10">
+                        <i class="fas fa-shield-alt text-red-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white mb-1.5">Keamanan Berlapis</h3>
+                        <p class="text-white/40 text-xs leading-relaxed">Sistem anti-kecurangan dengan monitoring real-time melalui Panel Guru.</p>
+                    </div>
+                </div>
+                <div class="group flex items-start gap-5 p-5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 hover:border-red-500/20 transition-all duration-500">
+                    <div class="w-14 h-14 bg-gradient-to-br from-red-500/20 to-red-600/5 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform border border-red-500/10">
+                        <i class="fas fa-bolt text-red-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white mb-1.5">Koreksi Instan</h3>
+                        <p class="text-white/40 text-xs leading-relaxed">Penilaian otomatis — hasil langsung tersedia tanpa proses manual.</p>
+                    </div>
+                </div>
+                <div class="group flex items-start gap-5 p-5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 hover:border-red-500/20 transition-all duration-500">
+                    <div class="w-14 h-14 bg-gradient-to-br from-red-500/20 to-red-600/5 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform border border-red-500/10">
+                        <i class="fas fa-qrcode text-red-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white mb-1.5">Akses via Barcode</h3>
+                        <p class="text-white/40 text-xs leading-relaxed">Peserta cukup scan QR code untuk langsung memulai ujian.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== KI HAJAR DEWANTARA ========== -->
+<section id="kihajar" class="py-28 px-6 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-[#0a0a0a] via-[#1a0505] to-[#0a0a0a]"></div>
+    <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-yellow-500/20 to-transparent"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-red-900/5 rounded-full blur-[150px]"></div>
+
+    <!-- Decorative quote marks -->
+    <div class="absolute top-16 left-8 md:left-16 text-[200px] font-playfair leading-none text-red-500/[0.03] select-none">"</div>
+    <div class="absolute bottom-16 right-8 md:right-16 text-[200px] font-playfair leading-none text-red-500/[0.03] select-none">"</div>
+
+    <div class="max-w-5xl mx-auto relative z-10">
+        <div class="text-center mb-16 reveal">
+            <span class="text-yellow-500/70 text-[11px] font-bold tracking-[0.4em] uppercase block mb-4">Filsafat Pendidikan</span>
+            <h2 class="font-playfair text-4xl md:text-6xl font-black text-white tracking-tight">
+                Pesan <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-red-400">Ki Hajar</span>
+            </h2>
+        </div>
+
+        <!-- Main Quote Card -->
+        <div class="reveal relative">
+            <div class="glass-strong rounded-[32px] p-8 md:p-14 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-br from-red-600/5 via-transparent to-yellow-500/5"></div>
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 via-yellow-500 to-red-500"></div>
+                
+                <div class="relative z-10 text-center">
+                    <div class="text-yellow-500/20 text-8xl font-playfair leading-none mb-2">"</div>
+                    <h3 class="font-playfair text-2xl md:text-4xl lg:text-5xl font-black leading-snug mb-8">
+                        <span class="text-red-400">Ing ngarsa sung tuladha,</span><br>
+                        <span class="text-yellow-400">Ing madya mangun karsa,</span><br>
+                        <span class="text-blue-400">Tut wuri handayani.</span>
+                    </h3>
+                    <div class="flex items-center justify-center gap-4 mb-10">
+                        <div class="h-px w-16 bg-gradient-to-r from-transparent to-red-500/50"></div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-yellow-500/20 to-red-500/20 rounded-full flex items-center justify-center border border-yellow-500/20">
+                                <i class="fas fa-feather-alt text-yellow-400 text-sm"></i>
+                            </div>
+                            <div class="text-left">
+                                <div class="text-white font-bold text-sm">Ki Hajar Dewantara</div>
+                                <div class="text-white/30 text-xs">Bapak Pendidikan Indonesia</div>
+                            </div>
+                        </div>
+                        <div class="h-px w-16 bg-gradient-to-l from-transparent to-red-500/50"></div>
+                    </div>
+
+                    <!-- 3 Pillars -->
+                    <div class="grid md:grid-cols-3 gap-4 text-left">
+                        <div class="bg-red-500/[0.06] border border-red-500/10 rounded-2xl p-6 hover-lift group">
+                            <div class="w-10 h-10 bg-red-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-crown text-red-400"></i>
+                            </div>
+                            <div class="text-red-400 font-bold text-sm mb-2">Di Depan — Teladan</div>
+                            <p class="text-white/40 text-xs leading-relaxed">DAAI SCORE menjadi contoh bahwa ujian digital bisa transparan, adil, dan tanpa kecurangan.</p>
+                        </div>
+                        <div class="bg-yellow-500/[0.06] border border-yellow-500/10 rounded-2xl p-6 hover-lift group">
+                            <div class="w-10 h-10 bg-yellow-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-fire-alt text-yellow-400"></i>
+                            </div>
+                            <div class="text-yellow-400 font-bold text-sm mb-2">Di Tengah — Semangat</div>
+                            <p class="text-white/40 text-xs leading-relaxed">KOREK API membangkitkan api semangat belajar — mengoreksi dengan penuh motivasi dan tekad.</p>
+                        </div>
+                        <div class="bg-blue-500/[0.06] border border-blue-500/10 rounded-2xl p-6 hover-lift group">
+                            <div class="w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-hands-helping text-blue-400"></i>
+                            </div>
+                            <div class="text-blue-400 font-bold text-sm mb-2">Di Belakang — Dukungan</div>
+                            <p class="text-white/40 text-xs leading-relaxed">Panel Guru memberikan bimbingan dan dorongan — mendampingi peserta dari belakang layar.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Quotes -->
+        <div class="grid md:grid-cols-2 gap-6 mt-8">
+            <div class="reveal glass rounded-2xl p-8 hover-lift relative overflow-hidden group" style="transition-delay:0.1s">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-red-500/5 rounded-full blur-2xl group-hover:bg-red-500/10 transition-all"></div>
+                <div class="relative z-10">
+                    <i class="fas fa-quote-left text-red-500/20 text-3xl mb-4"></i>
+                    <p class="text-white/80 text-base font-semibold leading-relaxed mb-5">
+                        "Pendidikan adalah senjata paling ampuh yang bisa kamu gunakan untuk mengubah dunia."
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-1 h-10 bg-gradient-to-b from-red-500 to-transparent rounded-full"></div>
+                        <div>
+                            <div class="text-white font-bold text-xs">Relevansi untuk DAAI SCORE</div>
+                            <div class="text-white/30 text-[11px]">Mengubah cara ujian dilaksanakan di Indonesia</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal glass rounded-2xl p-8 hover-lift relative overflow-hidden group" style="transition-delay:0.2s">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-yellow-500/5 rounded-full blur-2xl group-hover:bg-yellow-500/10 transition-all"></div>
+                <div class="relative z-10">
+                    <i class="fas fa-quote-left text-yellow-500/20 text-3xl mb-4"></i>
+                    <p class="text-white/80 text-base font-semibold leading-relaxed mb-5">
+                        "Tuntutlah ilmu setinggi-tingginya, namun jangan lupa untuk mengamalkannya."
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-1 h-10 bg-gradient-to-b from-yellow-500 to-transparent rounded-full"></div>
+                        <div>
+                            <div class="text-white font-bold text-xs">Filosofi KOREK API</div>
+                            <div class="text-white/30 text-[11px]">Mengoreksi pengetahuan, mengamalkan kebaikan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== ALUR UJIAN ========== -->
+<section id="alur" class="py-28 px-6 relative overflow-hidden bg-[#0a0a0a]">
+    <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-red-500/20 to-transparent"></div>
+    <div class="absolute -bottom-40 -left-40 w-[500px] h-[500px] bg-red-900/5 rounded-full blur-[150px]"></div>
+
+    <div class="max-w-6xl mx-auto relative z-10">
+        <div class="text-center mb-20 reveal">
+            <span class="text-red-500 text-[11px] font-bold tracking-[0.4em] uppercase block mb-4">Langkah demi Langkah</span>
+            <h2 class="font-playfair text-4xl md:text-6xl font-black text-white tracking-tight">
+                Alur <span class="text-red-500">Ujian Digital</span>
+            </h2>
+        </div>
+
+        <div class="grid md:grid-cols-4 gap-6 reveal">
+            <div class="step-connector group">
+                <div class="glass rounded-3xl p-7 hover-lift border border-white/5 hover:border-red-500/20 h-full relative overflow-hidden transition-all duration-500">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-red-500/5 rounded-full blur-2xl group-hover:bg-red-500/15 transition-all duration-700"></div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 bg-gradient-to-br from-red-500 to-red-700 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg shadow-red-500/20">
+                            <span class="text-white font-black text-2xl">01</span>
+                        </div>
+                        <div class="w-8 h-1 bg-red-500/30 rounded-full mb-4"></div>
+                        <h3 class="font-extrabold text-white text-lg mb-2">Scan Barcode</h3>
+                        <p class="text-white/35 text-xs leading-relaxed">Pindai QR code yang diberikan pihak sekolah untuk mengakses halaman ujian.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="step-connector group">
+                <div class="glass rounded-3xl p-7 hover-lift border border-white/5 hover:border-red-500/20 h-full relative overflow-hidden transition-all duration-500">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-red-500/5 rounded-full blur-2xl group-hover:bg-red-500/15 transition-all duration-700"></div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 bg-gradient-to-br from-red-500 to-red-700 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg shadow-red-500/20">
+                            <span class="text-white font-black text-2xl">02</span>
+                        </div>
+                        <div class="w-8 h-1 bg-red-500/30 rounded-full mb-4"></div>
+                        <h3 class="font-extrabold text-white text-lg mb-2">Isi Data Diri</h3>
+                        <p class="text-white/35 text-xs leading-relaxed">Masukkan identitas peserta — nama, kelas, dan nomor peserta yang valid.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="step-connector group">
+                <div class="glass rounded-3xl p-7 hover-lift border border-white/5 hover:border-red-500/20 h-full relative overflow-hidden transition-all duration-500">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-red-500/5 rounded-full blur-2xl group-hover:bg-red-500/15 transition-all duration-700"></div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 bg-gradient-to-br from-red-500 to-red-700 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg shadow-red-500/20">
+                            <span class="text-white font-black text-2xl">03</span>
+                        </div>
+                        <div class="w-8 h-1 bg-red-500/30 rounded-full mb-4"></div>
+                        <h3 class="font-extrabold text-white text-lg mb-2">Kerjakan Soal</h3>
+                        <p class="text-white/35 text-xs leading-relaxed">Jawab semua pertanyaan dengan teliti dalam waktu yang telah ditentukan.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="group">
+                <div class="glass rounded-3xl p-7 hover-lift border border-white/5 hover:border-red-500/20 h-full relative overflow-hidden transition-all duration-500">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-green-500/5 rounded-full blur-2xl group-hover:bg-green-500/15 transition-all duration-700"></div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-700 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg shadow-green-500/20">
+                            <i class="fas fa-check text-white text-2xl"></i>
+                        </div>
+                        <div class="w-8 h-1 bg-green-500/30 rounded-full mb-4"></div>
+                        <h3 class="font-extrabold text-white text-lg mb-2">Lihat Hasil</h3>
+                        <p class="text-white/35 text-xs leading-relaxed">Hasil ujian langsung tersedia melalui Panel Guru secara transparan.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== GALERI ========== -->
+<section id="galeri" class="py-28 px-6 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-[#0a0a0a] via-[#0d0505] to-[#0a0a0a]"></div>
+    <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-red-500/20 to-transparent"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+        <div class="text-center mb-20 reveal">
+            <span class="text-red-500 text-[11px] font-bold tracking-[0.4em] uppercase block mb-4">Dokumentasi Visual</span>
+            <h2 class="font-playfair text-4xl md:text-6xl font-black text-white tracking-tight">
+                Galeri <span class="text-red-500">Platform</span>
+            </h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 reveal">
+            <div class="group relative rounded-3xl overflow-hidden cursor-pointer hover-lift border border-white/5 hover:border-red-500/20 transition-all duration-700" onclick="openLightbox(this)">
+                <img src="https://www.image2url.com/r2/default/images/1777789604412-cbd93e7b-337d-4549-8996-a5a9b30feb80.png" 
+                     alt="DAAI SCORE" class="w-full h-80 object-cover group-hover:scale-110 transition-transform duration-1000">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex items-end p-7">
+                    <div class="translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-8 h-8 bg-red-500/20 rounded-lg flex items-center justify-center"><i class="fas fa-fire text-red-400 text-xs"></i></div>
+                            <span class="text-red-400 text-[10px] font-bold tracking-widest uppercase">Tampilan Utama</span>
+                        </div>
+                        <div class="text-white font-bold">Halaman Ujian DAAI SCORE</div>
+                        <div class="text-white/40 text-xs mt-1">Klik untuk memperbesar</div>
+                    </div>
+                </div>
+                <div class="absolute top-4 right-4 w-10 h-10 glass rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 scale-50 group-hover:scale-100">
+                    <i class="fas fa-expand text-white text-xs"></i>
+                </div>
+            </div>
+            <div class="group relative rounded-3xl overflow-hidden cursor-pointer hover-lift border border-white/5 hover:border-red-500/20 transition-all duration-700" onclick="openLightbox(this)">
+                <img src="https://www.image2url.com/r2/default/images/1777789686051-a0e11b7a-cc2e-4804-a31e-0ab1bc0693fa.webp" 
+                     alt="Fitur Ujian" class="w-full h-80 object-cover group-hover:scale-110 transition-transform duration-1000">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex items-end p-7">
+                    <div class="translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-8 h-8 bg-yellow-500/20 rounded-lg flex items-center justify-center"><i class="fas fa-list-alt text-yellow-400 text-xs"></i></div>
+                            <span class="text-yellow-400 text-[10px] font-bold tracking-widest uppercase">Fitur Soal</span>
+                        </div>
+                        <div class="text-white font-bold">Tampilan Soal & Jawaban</div>
+                        <div class="text-white/40 text-xs mt-1">Klik untuk memperbesar</div>
+                    </div>
+                </div>
+                <div class="absolute top-4 right-4 w-10 h-10 glass rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 scale-50 group-hover:scale-100">
+                    <i class="fas fa-expand text-white text-xs"></i>
+                </div>
+            </div>
+            <div class="group relative rounded-3xl overflow-hidden cursor-pointer hover-lift border border-white/5 hover:border-red-500/20 transition-all duration-700" onclick="openLightbox(this)">
+                <img src="https://www.image2url.com/r2/default/images/1777789741949-511033fc-4202-49b5-8579-4654ee4f88bf.jpeg" 
+                     alt="Panel Guru" class="w-full h-80 object-cover group-hover:scale-110 transition-transform duration-1000">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex items-end p-7">
+                    <div class="translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center"><i class="fas fa-chalkboard-teacher text-blue-400 text-xs"></i></div>
+                            <span class="text-blue-400 text-[10px] font-bold tracking-widest uppercase">Dashboard</span>
+                        </div>
+                        <div class="text-white font-bold">Panel Guru Monitoring</div>
+                        <div class="text-white/40 text-xs mt-1">Klik untuk memperbesar</div>
+                    </div>
+                </div>
+                <div class="absolute top-4 right-4 w-10 h-10 glass rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 scale-50 group-hover:scale-100">
+                    <i class="fas fa-expand text-white text-xs"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox -->
+<div id="lightbox" class="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex items-center justify-center p-6 hidden cursor-pointer" onclick="closeLightbox()">
+    <button class="absolute top-6 right-6 w-12 h-12 glass rounded-2xl flex items-center justify-center text-white hover:text-red-400 transition-colors z-10 hover:bg-white/10">
+        <i class="fas fa-times text-lg"></i>
+    </button>
+    <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[85vh] rounded-3xl shadow-2xl object-contain" style="animation:scaleIn 0.4s ease">
+</div>
+
+<!-- ========== BARCODE SECTION ========== -->
+<section id="barcode" class="py-28 px-6 relative overflow-hidden bg-[#0a0a0a]">
+    <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-red-500/20 to-transparent"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-red-900/5 rounded-full blur-[150px]"></div>
+
+    <div class="max-w-5xl mx-auto relative z-10">
+        <div class="text-center mb-20 reveal">
+            <span class="text-red-500 text-[11px] font-bold tracking-[0.4em] uppercase block mb-4">Akses Cepat</span>
+            <h2 class="font-playfair text-4xl md:text-6xl font-black text-white tracking-tight">
+                Barcode <span class="text-red-500">Ujian 2026</span>
+            </h2>
+            <p class="text-white/30 mt-4 text-sm max-w-lg mx-auto">Scan QR Code di bawah untuk langsung mengakses platform ujian digital</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 reveal">
+            <!-- QR Korek API -->
+            <div class="glass rounded-[32px] p-10 text-center hover-lift border border-white/5 hover:border-red-500/20 relative overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-br from-red-600/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                <div class="relative z-10">
+                    <div class="relative inline-block mb-6">
+                        <div class="w-20 h-20 bg-gradient-to-br from-red-500 to-red-700 rounded-3xl flex items-center justify-center shadow-2xl shadow-red-500/30 group-hover:scale-110 transition-transform duration-500">
+                            <i class="fas fa-fire text-white text-3xl"></i>
+                        </div>
+                        <div class="absolute -inset-2 bg-red-500/20 rounded-[28px] blur-xl -z-10 group-hover:bg-red-500/30 transition-all"></div>
+                    </div>
+                    <h3 class="font-extrabold text-white text-xl mb-1">KOREK API</h3>
+                    <p class="text-white/30 text-xs mb-8">Halaman Ujian Peserta Didik</p>
+                    <div class="inline-block bg-white p-5 rounded-3xl shadow-2xl shadow-black/30 relative">
+                        <div id="qrcode-korek" class="mx-auto"></div>
+                        <div class="absolute inset-0 rounded-3xl border-2 border-red-500/10"></div>
+                    </div>
+                    <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <a href="https://kecamataanmajalengka-beep.github.io/korekapi/" target="_blank"
+                           class="bg-gradient-to-r from-red-600 to-red-700 text-white px-7 py-3 rounded-xl text-sm font-bold hover:shadow-lg hover:shadow-red-500/30 transition-all hover:scale-105 flex items-center gap-2">
+                            <i class="fas fa-external-link-alt text-xs"></i> Buka Link
+                        </a>
+                        <button onclick="copyLink('https://kecamataanmajalengka-beep.github.io/korekapi/')" 
+                                class="glass text-white/70 px-7 py-3 rounded-xl text-sm font-bold hover:bg-white/10 transition-all flex items-center gap-2 hover:text-white">
+                            <i class="fas fa-copy text-xs"></i> Salin Link
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Panel Guru -->
+            <div class="glass rounded-[32px] p-10 text-center hover-lift border border-white/5 hover:border-red-500/20 relative overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-br from-yellow-600/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                <div class="relative z-10">
+                    <div class="relative inline-block mb-6">
+                        <div class="w-20 h-20 bg-gradient-to-br from-yellow-500 to-amber-700 rounded-3xl flex items-center justify-center shadow-2xl shadow-yellow-500/20 group-hover:scale-110 transition-transform duration-500">
+                            <i class="fas fa-chalkboard-teacher text-white text-3xl"></i>
+                        </div>
+                        <div class="absolute -inset-2 bg-yellow-500/20 rounded-[28px] blur-xl -z-10 group-hover:bg-yellow-500/30 transition-all"></div>
+                    </div>
+                    <h3 class="font-extrabold text-white text-xl mb-1">PANEL GURU</h3>
+                    <p class="text-white/30 text-xs mb-8">Dashboard Monitoring & Nilai</p>
+                    <div class="inline-block bg-white p-5 rounded-3xl shadow-2xl shadow-black/30 relative">
+                        <div id="qrcode-panel" class="mx-auto"></div>
+                        <div class="absolute inset-0 rounded-3xl border-2 border-yellow-500/10"></div>
+                    </div>
+                    <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <a href="https://daaiscorekorekapi-png.github.io/panelguru/" target="_blank"
+                           class="bg-gradient-to-r from-yellow-500 to-amber-600 text-white px-7 py-3 rounded-xl text-sm font-bold hover:shadow-lg hover:shadow-yellow-500/30 transition-all hover:scale-105 flex items-center gap-2">
+                            <i class="fas fa-external-link-alt text-xs"></i> Buka Link
+                        </a>
+                        <button onclick="copyLink('https://daaiscorekorekapi-png.github.io/panelguru/')" 
+                                class="glass text-white/70 px-7 py-3 rounded-xl text-sm font-bold hover:bg-white/10 transition-all flex items-center gap-2 hover:text-white">
+                            <i class="fas fa-copy text-xs"></i> Salin Link
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== CTA SECTION ========== -->
+<section class="py-28 px-6 relative overflow-hidden">
+    <div class="absolute inset-0 hero-bg"></div>
+    <div class="absolute inset-0 bg-black/50"></div>
+    <div class="absolute inset-0" style="background-image:radial-gradient(circle at 30% 50%,rgba(220,38,38,0.15),transparent 50%),radial-gradient(circle at 70% 50%,rgba(220,38,38,0.1),transparent 50%)"></div>
+    <!-- Grid -->
+    <div class="absolute inset-0 opacity-[0.04]" style="background-image:linear-gradient(rgba(255,255,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.1) 1px,transparent 1px);background-size:40px 40px"></div>
+
+    <div class="max-w-4xl mx-auto relative z-10 text-center reveal">
+        <div class="inline-flex items-center gap-2 glass-strong px-5 py-2 rounded-full mb-8">
+            <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-green-400"></span></span>
+            <span class="text-white/70 text-[11px] font-bold tracking-[0.2em] uppercase">Platform Siap Digunakan</span>
+        </div>
+
+        <h2 class="font-playfair text-4xl md:text-6xl lg:text-7xl font-black text-white tracking-tight mb-6 leading-tight">
+            Siap Memulai<br><span class="anim-text-glow">Ujian Digital?</span>
         </h2>
-      </div>
+        <p class="text-white/40 text-sm md:text-base max-w-xl mx-auto mb-12 leading-relaxed">
+            Akses langsung platform DAAI SCORE - KOREK API atau buka Panel Guru untuk memantau jalannya ujian secara real-time.
+        </p>
 
-      <!-- Kutipan 1 -->
-      <div class="kihjar-quote-block reveal" style="transition-delay:0.2s;">
-        <div class="kihjar-quote-mark">"</div>
-        <p class="kihjar-quote-text">
-          "Maju atau terus maju, jangan mundur. Tinggal kita sama-sama mengisi kemerdekaan ini dengan mengembangkan kepandaian dan kebudayaan."
-        </p>
-        <p class="kihjar-quote-source">
-          <i class="fas fa-feather-alt" style="margin-right:6px;"></i>Ki Hajar Dewantara
-        </p>
-      </div>
-
-      <!-- Kutipan 2 -->
-      <div class="kihjar-quote-block reveal" style="transition-delay:0.3s;">
-        <div class="kihjar-quote-mark">"</div>
-        <p class="kihjar-quote-text">
-          "Pendidikan adalah perjuangan hidup seorang manusia sepanjang zaman, karena tiap-tiap saat ia memerlukan pembaharuan."
-        </p>
-        <p class="kihjar-quote-source">
-          <i class="fas fa-feather-alt" style="margin-right:6px;"></i>Ki Hajar Dewantara
-        </p>
-      </div>
-
-      <!-- Kutipan 3 - langsung terkait DAAISCORE -->
-      <div class="kihjar-quote-block reveal" style="transition-delay:0.4s;border-color:rgba(212,168,67,0.35);">
-        <div class="kihjar-quote-mark">"</div>
-        <p class="kihjar-quote-text">
-          "Untuk memajukan kebudayaan, kita harus membuka seluas-luasnya pengetahuan, memberi kesempatan kepada tiap-tiap manusia untuk mengembangkan bakatnya masing-masing."
-        </p>
-        <p class="kihjar-quote-source">
-          <i class="fas fa-feather-alt" style="margin-right:6px;"></i>Ki Hajar Dewantara
-        </p>
-      </div>
-
-      <!-- Hubungan dengan DAAISCORE -->
-      <div class="kihjar-connection reveal" style="transition-delay:0.5s;">
-        <div class="kihjar-connection-label">
-          <i class="fas fa-link"></i> Relevansi dengan DAAISCORE
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-5 mb-16">
+            <a href="https://kecamataanmajalengka-beep.github.io/korekapi/" target="_blank"
+               class="group relative bg-white text-red-700 px-12 py-5 rounded-2xl font-extrabold text-sm tracking-wide hover:shadow-2xl hover:shadow-white/20 transition-all hover:scale-105 flex items-center gap-3">
+                <i class="fas fa-fire text-lg"></i>
+                <span>Buka KOREK API</span>
+                <i class="fas fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
+            </a>
+            <a href="https://daaiscorekorekapi-png.github.io/panelguru/" target="_blank"
+               class="group glass-strong text-white px-12 py-5 rounded-2xl font-extrabold text-sm tracking-wide hover:bg-white/12 transition-all hover:scale-105 flex items-center gap-3 border-glow rounded-2xl">
+                <i class="fas fa-chalkboard-teacher text-lg"></i>
+                <span>Panel Guru</span>
+                <i class="fas fa-arrow-right group-hover:translate-x-1.5 transition-transform"></i>
+            </a>
         </div>
-        <p>
-          DAAISCORE-BERSAMA-KOREK API mewujudkan visi Ki Hajar Dewantara di era digital. Platform ini <strong>membuka kesempatan seluas-luasnya</strong> bagi setiap siswa untuk mengembangkan bakatnya melalui ujian yang <strong>adil, akurat, dan tanpa diskriminasi</strong>. Sistem penilaian otomatis memastikan <strong>keadilan</strong> — setiap jawaban dinilai objektif, membuka jalan bagi <strong>pembaharuan</strong> mutu pendidikan secara berkelanjutan.
-        </p>
-      </div>
+
+        <!-- Info Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="glass-strong rounded-2xl p-5 hover-lift">
+                <i class="fas fa-calendar-check text-red-400 text-xl mb-3 block"></i>
+                <div class="text-white font-extrabold text-lg">2026</div>
+                <div class="text-white/25 text-[10px] font-bold tracking-widest mt-0.5">TAHUN PELAKSANAAN</div>
+            </div>
+            <div class="glass-strong rounded-2xl p-5 hover-lift">
+                <i class="fas fa-clock text-red-400 text-xl mb-3 block"></i>
+                <div class="text-white font-extrabold text-lg">24/7</div>
+                <div class="text-white/25 text-[10px] font-bold tracking-widest mt-0.5">AKSES ONLINE</div>
+            </div>
+            <div class="glass-strong rounded-2xl p-5 hover-lift">
+                <i class="fas fa-school text-red-400 text-xl mb-3 block"></i>
+                <div class="text-white font-extrabold text-lg">Semua</div>
+                <div class="text-white/25 text-[10px] font-bold tracking-widest mt-0.5">JENJANG SEKOLAH</div>
+            </div>
+            <div class="glass-strong rounded-2xl p-5 hover-lift">
+                <i class="fas fa-globe text-red-400 text-xl mb-3 block"></i>
+                <div class="text-white font-extrabold text-lg">Web</div>
+                <div class="text-white/25 text-[10px] font-bold tracking-widest mt-0.5">BERBASIS BROWSER</div>
+            </div>
+        </div>
     </div>
-  </div>
-
-  <!-- Tiga Pilar Pendidikan Ki Hajar Dewantara -->
-  <div style="max-width:900px;margin:60px auto 0;position:relative;z-index:1;">
-    <h3 class="reveal" style="text-align:center;font-size:1.4rem;font-weight:900;margin-bottom:28px;">
-      Tiga Pilar <span style="color:var(--accent);">Taman Siswa</span> dalam DAAISCORE
-    </h3>
-    <div class="kihjar-pillars">
-      <div class="pillar-item reveal" style="transition-delay:0.1s;">
-        <div class="pillar-icon" style="background:rgba(239,68,68,0.12);color:#f87171;">
-          <i class="fas fa-heart"></i>
-        </div>
-        <div class="pillar-label" style="color:#f87171;">Ing Ngarso Sung Tulodo</div>
-        <div class="pillar-desc">Di depan menjadi teladan — Guru menetapkan standar soal berkualitas melalui Panel Guru</div>
-      </div>
-
-      <div class="pillar-item reveal" style="transition-delay:0.2s;">
-        <div class="pillar-icon" style="background:rgba(45,138,78,0.12);color:#4ade80;">
-          <i class="fas fa-hands-helping"></i>
-        </div>
-        <div class="pillar-label" style="color:#4ade80;">Ing Madya Mangun Karsa</div>
-        <div class="pillar-desc">Di tengah membangun semangat — Sistem mendampingi siswa mengerjakan ujian secara mandiri</div>
-      </div>
-
-      <div class="pillar-item reveal" style="transition-delay:0.3s;">
-        <div class="pillar-icon" style="background:rgba(212,168,67,0.12);color:var(--accent);">
-          <i class="fas fa-seedling"></i>
-        </div>
-        <div class="pillar-label" style="color:var(--accent);">Tut Wuri Handayani</div>
-        <div class="pillar-desc">Di belakang memberi dorongan — Analitik real-time mendorong perbaikan pembelajaran terus-menerus</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== TENTANG HARDIKNAS ========== -->
-<section class="section-wrap" aria-label="Tentang Hardiknas">
-  <div style="max-width:1100px;margin:0 auto;">
-    <div class="reveal">
-      <div class="deco-line" style="margin-bottom:24px;"></div>
-      <h2 class="section-title">Mengenang <span style="color:var(--accent);">Hardiknas</span></h2>
-      <p class="section-subtitle">Peringatan Hari Pendidikan Nasional sebagai momentum untuk terus memajukan kualitas pendidikan Indonesia</p>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;">
-      <div class="feature-card reveal" style="transition-delay:0.1s;">
-        <div class="feature-icon" style="background:rgba(45,138,78,0.15);color:#4ade80;">
-          <i class="fas fa-landmark"></i>
-        </div>
-        <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:10px;">Sejarah 2 Mei</h3>
-        <p style="color:var(--muted);font-size:0.92rem;line-height:1.7;">
-          Diperingati setiap tanggal 2 Mei untuk mengenang kelahiran Ki Hajar Dewantara, bapak pendidikan Indonesia yang menggagas sistem pendidikan nasional berbasis karakter dan kebudayaan.
-        </p>
-      </div>
-
-      <div class="feature-card reveal" style="transition-delay:0.2s;">
-        <div class="feature-icon" style="background:rgba(212,168,67,0.15);color:var(--accent);">
-          <i class="fas fa-lightbulb"></i>
-        </div>
-        <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:10px;">Tema 2025</h3>
-        <p style="color:var(--muted);font-size:0.92rem;line-height:1.7;">
-          "Merdeka Belajar, Merdeka Berkarya" — mendorong seluruh elemen pendidikan untuk berinovasi tanpa batas melalui pemanfaatan teknologi digital dalam proses pembelajaran.
-        </p>
-      </div>
-
-      <div class="feature-card reveal" style="transition-delay:0.3s;">
-        <div class="feature-icon" style="background:rgba(59,130,246,0.15);color:#60a5fa;">
-          <i class="fas fa-graduation-cap"></i>
-        </div>
-        <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:10px;">Transformasi Digital</h3>
-        <p style="color:var(--muted);font-size:0.92rem;line-height:1.7;">
-          Era digital menuntut pendidikan yang adaptif. Ujian berbasis digital menjadi jawaban untuk meningkatkan efisiensi, akurasi, dan keadilan dalam proses penilaian siswa.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== STATISTIK ========== -->
-<section class="section-wrap" style="padding-top:20px;" aria-label="Statistik">
-  <div style="max-width:1000px;margin:0 auto;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;">
-      <div class="stat-card reveal">
-        <div class="stat-number" style="color:var(--accent);" data-target="50000">0</div>
-        <div style="color:var(--muted);margin-top:8px;font-size:0.9rem;">Pengguna Aktif</div>
-      </div>
-      <div class="stat-card reveal" style="transition-delay:0.1s;">
-        <div class="stat-number" style="color:var(--accent2);" data-target="1200">0</div>
-        <div style="color:var(--muted);margin-top:8px;font-size:0.9rem;">Sekolah Terdaftar</div>
-      </div>
-      <div class="stat-card reveal" style="transition-delay:0.2s;">
-        <div class="stat-number" style="color:var(--accent);" data-target="350000">0</div>
-        <div style="color:var(--muted);margin-top:8px;font-size:0.9rem;">Ujian Dilaksanakan</div>
-      </div>
-      <div class="stat-card reveal" style="transition-delay:0.3s;">
-        <div class="stat-number" style="color:var(--accent2);" data-target="99">0</div>
-        <div style="color:var(--muted);margin-top:8px;font-size:0.9rem;">% Uptime Server</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== FITUR UTAMA ========== -->
-<section class="section-wrap" id="fitur" aria-label="Fitur Utama">
-  <div style="max-width:1100px;margin:0 auto;">
-    <div class="reveal">
-      <div class="deco-line" style="margin-bottom:24px;"></div>
-      <h2 class="section-title">Fitur <span style="color:var(--accent2);">Unggulan</span></h2>
-      <p class="section-subtitle">DAAISCORE-BERSAMA-KOREK API menghadirkan solusi ujian digital yang lengkap dan terintegrasi</p>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;">
-      <div class="feature-card reveal" style="transition-delay:0.05s;">
-        <div class="feature-icon" style="background:rgba(239,68,68,0.12);color:#f87171;">
-          <i class="fas fa-shield-alt"></i>
-        </div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:8px;">Anti Kecurangan</h3>
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">Sistem deteksi otomatis untuk mencegah copy-paste, tab switching, dan perilaku mencurigakan selama ujian berlangsung.</p>
-      </div>
-
-      <div class="feature-card reveal" style="transition-delay:0.1s;">
-        <div class="feature-icon" style="background:rgba(45,138,78,0.12);color:#4ade80;">
-          <i class="fas fa-clock"></i>
-        </div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:8px;">Timer Otomatis</h3>
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">Pengaturan waktu ujian yang presisi dengan peringatan sebelum waktu habis dan pengumpulan jawaban otomatis.</p>
-      </div>
-
-      <div class="feature-card reveal" style="transition-delay:0.15s;">
-        <div class="feature-icon" style="background:rgba(212,168,67,0.12);color:var(--accent);">
-          <i class="fas fa-chart-bar"></i>
-        </div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:8px;">Analitik Real-time</h3>
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">Dashboard analitik yang menampilkan statistik pencapaian siswa secara langsung saat ujian berlangsung.</p>
-      </div>
-
-      <div class="feature-card reveal" style="transition-delay:0.2s;">
-        <div class="feature-icon" style="background:rgba(168,85,247,0.12);color:#c084fc;">
-          <i class="fas fa-random"></i>
-        </div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:8px;">Acak Soal</h3>
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">Urutan soal dan pilihan jawaban diacak untuk setiap siswa, memastikan keaslian dan keadilan penilaian.</p>
-      </div>
-
-      <div class="feature-card reveal" style="transition-delay:0.25s;">
-        <div class="feature-icon" style="background:rgba(14,165,233,0.12);color:#38bdf8;">
-          <i class="fas fa-cloud-download-alt"></i>
-        </div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:8px;">Ekspor Hasil</h3>
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">Unduh hasil ujian dalam format PDF dan Excel untuk keperluan administrasi, rapor, dan dokumentasi sekolah.</p>
-      </div>
-
-      <div class="feature-card reveal" style="transition-delay:0.3s;">
-        <div class="feature-icon" style="background:rgba(251,146,60,0.12);color:#fb923c;">
-          <i class="fas fa-mobile-alt"></i>
-        </div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:8px;">Responsif Penuh</h3>
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">Dapat diakses dari smartphone, tablet, maupun komputer tanpa mengurangi kenyamanan penggunaan.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== QR CODE AKSES ========== -->
-<section class="section-wrap" id="akses" aria-label="Akses QR Code">
-  <div style="max-width:900px;margin:0 auto;">
-    <div class="reveal">
-      <div class="deco-line" style="margin-bottom:24px;"></div>
-      <h2 class="section-title">Akses <span style="color:var(--accent);">Platform</span></h2>
-      <p class="section-subtitle">Scan QR Code di bawah untuk langsung menuju panel yang Anda butuhkan</p>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:32px;align-items:start;">
-      <div class="qr-card guru reveal float-anim" style="transition-delay:0.1s;">
-        <div class="qr-label guru-label">
-          <i class="fas fa-chalkboard-teacher"></i> Panel Guru
-        </div>
-        <h3 style="font-size:1.6rem;font-weight:900;margin-top:16px;">Dashboard Guru</h3>
-        <p style="color:var(--muted);font-size:0.88rem;margin-top:8px;line-height:1.6;">
-          Kelola soal, buat ujian, pantau hasil, dan analisis performa siswa dari satu panel terintegrasi.
-        </p>
-        <div class="qr-wrapper">
-          <div id="qrcodeGuru"></div>
-        </div>
-        <div class="qr-link-text">daaiscorekorekapi-png.github.io/panelguru</div>
-        <a href="https://daaiscorekorekapi-png.github.io/panelguru/" target="_blank" rel="noopener noreferrer" class="qr-btn guru-btn">
-          <i class="fas fa-external-link-alt"></i> Buka Panel Guru
-        </a>
-      </div>
-
-      <div class="qr-card siswa reveal float-anim-delay" style="transition-delay:0.2s;">
-        <div class="qr-label siswa-label">
-          <i class="fas fa-user-graduate"></i> Panel Siswa
-        </div>
-        <h3 style="font-size:1.6rem;font-weight:900;margin-top:16px;">Dashboard Siswa</h3>
-        <p style="color:var(--muted);font-size:0.88rem;margin-top:8px;line-height:1.6;">
-          Kerjakan ujian, lihat nilai, pantau progress belajar, dan akses riwayat ujian dengan mudah.
-        </p>
-        <div class="qr-wrapper">
-          <div id="qrcodeSiswa"></div>
-        </div>
-        <div class="qr-link-text">daaiscorekorekapi-png.github.io/panelsiswa</div>
-        <a href="https://daaiscorekorekapi-png.github.io/panelsiswa/" target="_blank" rel="noopener noreferrer" class="qr-btn siswa-btn">
-          <i class="fas fa-external-link-alt"></i> Buka Panel Siswa
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== CARA KERJA ========== -->
-<section class="section-wrap" aria-label="Cara Kerja">
-  <div style="max-width:800px;margin:0 auto;">
-    <div class="reveal">
-      <div class="deco-line" style="margin-bottom:24px;"></div>
-      <h2 class="section-title">Cara <span style="color:var(--accent2);">Kerja</span></h2>
-      <p class="section-subtitle">Empat langkah sederhana untuk memulai ujian digital bersama DAAISCORE</p>
-    </div>
-
-    <div style="padding-left:20px;">
-      <div class="timeline-item reveal" style="transition-delay:0.05s;">
-        <div class="timeline-dot"></div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:6px;">
-          <span style="color:var(--accent);margin-right:8px;">01</span> Guru Membuat Ujian
-        </h3>
-        <p style="color:var(--muted);font-size:0.9rem;line-height:1.7;">
-          Akses Panel Guru, buat bank soal, atur waktu, tentukan kelas peserta, dan publikasikan ujian dengan satu klik.
-        </p>
-      </div>
-
-      <div class="timeline-item reveal" style="transition-delay:0.15s;">
-        <div class="timeline-dot" style="background:var(--accent2);box-shadow:0 0 12px rgba(45,138,78,0.4);"></div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:6px;">
-          <span style="color:var(--accent2);margin-right:8px;">02</span> Siswa Mengerjakan
-        </h3>
-        <p style="color:var(--muted);font-size:0.9rem;line-height:1.7;">
-          Siswa login ke Panel Siswa, memilih ujian yang tersedia, dan mengerjakan soal dengan timer yang berjalan otomatis.
-        </p>
-      </div>
-
-      <div class="timeline-item reveal" style="transition-delay:0.25s;">
-        <div class="timeline-dot"></div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:6px;">
-          <span style="color:var(--accent);margin-right:8px;">03</span> Sistem Menilai
-        </h3>
-        <p style="color:var(--muted);font-size:0.9rem;line-height:1.7;">
-          Koreksi otomatis dilakukan secara real-time begitu siswa menyelesaikan ujian. Skor langsung tersimpan di database.
-        </p>
-      </div>
-
-      <div class="timeline-item reveal" style="transition-delay:0.35s;">
-        <div class="timeline-dot" style="background:var(--accent2);box-shadow:0 0 12px rgba(45,138,78,0.4);"></div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:6px;">
-          <span style="color:var(--accent2);margin-right:8px;">04</span> Analisis Hasil
-        </h3>
-        <p style="color:var(--muted);font-size:0.9rem;line-height:1.7;">
-          Guru melihat rekapitulasi nilai, distribusi skor, analisis per soal, dan ekspor laporan untuk evaluasi pembelajaran.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== TESTIMONIAL ========== -->
-<section class="section-wrap" aria-label="Testimonial">
-  <div style="max-width:1100px;margin:0 auto;">
-    <div class="reveal">
-      <div class="deco-line" style="margin-bottom:24px;"></div>
-      <h2 class="section-title">Suara <span style="color:var(--accent);">Pengguna</span></h2>
-      <p class="section-subtitle">Testimoni dari guru dan siswa yang telah merasakan kemudahan DAAISCORE</p>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;">
-      <div class="testimonial-card reveal" style="transition-delay:0.05s;">
-        <div class="quote-mark">"</div>
-        <p style="color:var(--fg);font-size:0.95rem;line-height:1.8;margin-bottom:20px;position:relative;z-index:1;">
-          Sejak menggunakan DAAISCORE, proses ujian di sekolah kami jauh lebih efisien. Tidak perlu lagi fotokopi lembar soal ratusan lembar. Koreksi otomatisnya sangat membantu.
-        </p>
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#166534,#22c55e);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;">
-            SR
-          </div>
-          <div>
-            <div style="font-weight:700;font-size:0.9rem;">Sri Rahayu, S.Pd.</div>
-            <div style="color:var(--muted);font-size:0.78rem;">Guru Matematika, SMA Negeri 3 Surabaya</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="testimonial-card reveal" style="transition-delay:0.15s;">
-        <div class="quote-mark">"</div>
-        <p style="color:var(--fg);font-size:0.95rem;line-height:1.8;margin-bottom:20px;position:relative;z-index:1;">
-          Anak-anak lebih termotivasi mengerjakan ujian karena tampilannya modern dan interaktif. Saya bisa langsung tahu mana soal yang paling sulit dari dashboard analitik.
-        </p>
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#92400e,var(--accent));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;">
-            AP
-          </div>
-          <div>
-            <div style="font-weight:700;font-size:0.9rem;">Ahmad Prasetyo, M.Pd.</div>
-            <div style="color:var(--muted);font-size:0.78rem;">Wakasek Kurikulum, SMP Negeri 1 Bandung</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="testimonial-card reveal" style="transition-delay:0.25s;">
-        <div class="quote-mark">"</div>
-        <p style="color:var(--fg);font-size:0.95rem;line-height:1.8;margin-bottom:20px;position:relative;z-index:1;">
-          Ujian jadi lebih seru dan tidak tegang. Saya juga bisa lihat nilai langsung setelah selesai. Yang paling keren soal-soalnya diacak jadi beda sama teman.
-        </p>
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0e4a6b,#38bdf8);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;">
-            DN
-          </div>
-          <div>
-            <div style="font-weight:700;font-size:0.9rem;">Dina Nurhaliza</div>
-            <div style="color:var(--muted);font-size:0.78rem;">Siswa Kelas XII, SMA Negeri 5 Yogyakarta</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== CTA ========== -->
-<section class="section-wrap" aria-label="Call to Action">
-  <div class="cta-section" style="max-width:1000px;margin:0 auto;padding:60px 40px;text-align:center;">
-    <div class="reveal" style="position:relative;z-index:2;">
-      <div style="font-size:3rem;margin-bottom:16px;">
-        <i class="fas fa-gift" style="color:var(--accent);"></i>
-      </div>
-      <h2 style="font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;margin-bottom:16px;">
-        Mulai Digitalisasi Ujianmu
-      </h2>
-      <p style="color:var(--muted);max-width:550px;margin:0 auto 32px;line-height:1.7;font-size:0.95rem;">
-        DAAISCORE-BERSAMA-KOREK API tersedia gratis sebagai hadiah Hari Pendidikan Nasional 2025. Wujudkan semangat Ki Hajar Dewantara di era digital.
-      </p>
-      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
-        <a href="https://daaiscorekorekapi-png.github.io/panelguru/" target="_blank" rel="noopener noreferrer" class="qr-btn guru-btn" style="margin-top:0;">
-          <i class="fas fa-chalkboard-teacher"></i> Panel Guru
-        </a>
-        <a href="https://daaiscorekorekapi-png.github.io/panelsiswa/" target="_blank" rel="noopener noreferrer" class="qr-btn siswa-btn" style="margin-top:0;">
-          <i class="fas fa-user-graduate"></i> Panel Siswa
-        </a>
-      </div>
-      <p style="color:var(--muted);font-size:0.78rem;margin-top:24px;opacity:0.6;">
-        Dibuat dengan <i class="fas fa-heart" style="color:var(--accent);"></i> untuk pendidikan Indonesia — Menghidupkan warisan Ki Hajar Dewantara
-      </p>
-    </div>
-  </div>
 </section>
 
 <!-- ========== FOOTER ========== -->
-<footer style="position:relative;z-index:1;padding:40px 20px;text-align:center;">
-  <div style="max-width:600px;margin:0 auto;">
-    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;">
-      <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;">
-        <i class="fas fa-graduation-cap" style="color:#fff;font-size:0.9rem;"></i>
-      </div>
-      <span style="font-family:'Playfair Display',serif;font-weight:900;font-size:1.1rem;">DAAISCORE-BERSAMA-KOREK API</span>
+<footer class="bg-[#050505] pt-16 pb-8 px-6 relative">
+    <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-red-500/20 to-transparent"></div>
+    <div class="max-w-6xl mx-auto">
+        <div class="grid md:grid-cols-3 gap-12 pb-12 border-b border-white/5">
+            <div>
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-11 h-11 bg-gradient-to-br from-red-500 to-red-700 rounded-xl flex items-center justify-center shadow-lg shadow-red-500/20">
+                        <i class="fas fa-graduation-cap text-white"></i>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-sm text-white">DAAI SCORE</span>
+                        <span class="block text-[10px] text-red-400 font-bold tracking-[0.2em]">KOREK API</span>
+                    </div>
+                </div>
+                <p class="text-white/25 text-xs leading-relaxed">
+                    Platform ujian digital berkomitmen memajukan pendidikan Indonesia melalui teknologi inovatif, transparan, dan akuntabel dalam semangat Hardiknas 2026.
+                </p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-xs tracking-widest uppercase mb-5">Tautan Platform</h4>
+                <div class="space-y-3">
+                    <a href="https://kecamataanmajalengka-beep.github.io/korekapi/" target="_blank" class="flex items-center gap-3 text-white/30 text-xs hover:text-red-400 transition-colors group">
+                        <i class="fas fa-fire w-4 text-center group-hover:scale-110 transition-transform"></i>Korek API — Halaman Ujian
+                    </a>
+                    <a href="https://daaiscorekorekapi-png.github.io/panelguru/" target="_blank" class="flex items-center gap-3 text-white/30 text-xs hover:text-red-400 transition-colors group">
+                        <i class="fas fa-chalkboard-teacher w-4 text-center group-hover:scale-110 transition-transform"></i>Panel Guru — Dashboard
+                    </a>
+                    <a href="#barcode" class="flex items-center gap-3 text-white/30 text-xs hover:text-red-400 transition-colors group">
+                        <i class="fas fa-qrcode w-4 text-center group-hover:scale-110 transition-transform"></i>Barcode Ujian 2026
+                    </a>
+                    <a href="#kihajar" class="flex items-center gap-3 text-white/30 text-xs hover:text-red-400 transition-colors group">
+                        <i class="fas fa-feather-alt w-4 text-center group-hover:scale-110 transition-transform"></i>Pesan Ki Hajar Dewantara
+                    </a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-xs tracking-widest uppercase mb-5">Informasi</h4>
+                <div class="space-y-3 text-white/30 text-xs">
+                    <div class="flex items-center gap-3"><i class="fas fa-map-marker-alt w-4 text-center text-red-500/50"></i>Kecamatan Majalengka, Jawa Barat</div>
+                    <div class="flex items-center gap-3"><i class="fas fa-calendar w-4 text-center text-red-500/50"></i>Hardiknas — 2 Mei 2026</div>
+                    <div class="flex items-center gap-3"><i class="fas fa-globe w-4 text-center text-red-500/50"></i>ujian.daaiscore.id</div>
+                    <div class="flex items-center gap-3"><i class="fas fa-envelope w-4 text-center text-red-500/50"></i>info@daaiscore.id</div>
+                </div>
+            </div>
+        </div>
+        <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p class="text-white/15 text-xs">© 2026 DAAI SCORE — KOREK API. Memperingati Hari Pendidikan Nasional.</p>
+            <div class="flex items-center gap-2">
+                <span class="text-white/15 text-xs font-playfair italic">"Tut Wuri Handayani"</span>
+                <span class="text-red-500/30">•</span>
+                <span class="text-white/15 text-xs">Ki Hajar Dewantara</span>
+            </div>
+        </div>
     </div>
-    <p style="color:var(--muted);font-size:0.82rem;line-height:1.7;">
-      Platform ujian berbasis digital untuk memperingati Hari Pendidikan Nasional 2025.<br>
-      "Merdeka Belajar, Merdeka Berkarya."
-    </p>
-    <div style="margin-top:20px;display:flex;justify-content:center;gap:20px;">
-      <a href="https://daaiscorekorekapi-png.github.io/panelguru/" target="_blank" rel="noopener noreferrer" style="color:var(--muted);font-size:0.8rem;text-decoration:none;transition:color 0.3s;" onmouseover="this.style.color='var(--accent2)'" onmouseout="this.style.color='var(--muted)'">Panel Guru</a>
-      <span style="color:rgba(255,255,255,0.1);">|</span>
-      <a href="https://daaiscorekorekapi-png.github.io/panelsiswa/" target="_blank" rel="noopener noreferrer" style="color:var(--muted);font-size:0.8rem;text-decoration:none;transition:color 0.3s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">Panel Siswa</a>
-    </div>
-    <p style="color:rgba(255,255,255,0.15);font-size:0.72rem;margin-top:20px;">2025 DAAISCORE. Seluruh hak cipta dilindungi.</p>
-  </div>
 </footer>
 
-<div class="toast" id="toast"></div>
+<!-- Back to Top -->
+<button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" 
+        class="fixed bottom-6 right-6 w-12 h-12 bg-gradient-to-br from-red-500 to-red-700 text-white rounded-2xl shadow-lg shadow-red-500/30 flex items-center justify-center hover:shadow-xl hover:shadow-red-500/40 transition-all hover:scale-110 z-50 opacity-0 translate-y-4"
+        style="transition:all 0.4s cubic-bezier(0.23,1,0.32,1)">
+    <i class="fas fa-arrow-up text-sm"></i>
+</button>
 
 <script>
-// ========== QR CODE ==========
-function generateQR() {
-  new QRCode(document.getElementById('qrcodeGuru'), {
-    text: 'https://daaiscorekorekapi-png.github.io/panelguru/',
-    width: 180, height: 180,
-    colorDark: '#166534', colorLight: '#ffffff',
-    correctLevel: QRCode.CorrectLevel.H
-  });
-  new QRCode(document.getElementById('qrcodeSiswa'), {
-    text: 'https://daaiscorekorekapi-png.github.io/panelsiswa/',
-    width: 180, height: 180,
-    colorDark: '#92400e', colorLight: '#ffffff',
-    correctLevel: QRCode.CorrectLevel.H
-  });
-}
-generateQR();
-
-// ========== PARTIKEL ==========
-const canvas = document.getElementById('particleCanvas');
-const ctx = canvas.getContext('2d');
-let particles = [];
-let mouseX = 0, mouseY = 0;
-
-function resizeCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
-document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
-
-class Particle {
-  constructor() { this.reset(); }
-  reset() {
-    this.x = Math.random() * canvas.width;
-    this.y = Math.random() * canvas.height;
-    this.size = Math.random() * 2.5 + 0.5;
-    this.speedX = (Math.random() - 0.5) * 0.4;
-    this.speedY = (Math.random() - 0.5) * 0.4;
-    this.opacity = Math.random() * 0.5 + 0.1;
-    const isGold = Math.random() > 0.65;
-    this.r = isGold ? 212 : 45;
-    this.g = isGold ? 168 : 138;
-    this.b = isGold ? 67 : 78;
-  }
-  update() {
-    this.x += this.speedX;
-    this.y += this.speedY;
-    const dx = mouseX - this.x, dy = mouseY - this.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    if (dist < 150) {
-      const force = (150 - dist) / 150 * 0.02;
-      this.x -= dx * force; this.y -= dy * force;
+// === PARTICLES ===
+(function(){
+    const c=document.getElementById('particles');
+    for(let i=0;i<30;i++){
+        const p=document.createElement('div');
+        p.className='particle';
+        const size=Math.random()*4+1;
+        p.style.cssText=`--size:${size}px;--color:rgba(220,38,38,${Math.random()*0.3+0.1});--duration:${Math.random()*15+10}s;--delay:${Math.random()*10}s;--drift:${(Math.random()-0.5)*200}px;left:${Math.random()*100}%;bottom:0;`;
+        c.appendChild(p);
     }
-    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
-  }
-  draw() {
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, Math.max(0.1, this.size), 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(${this.r},${this.g},${this.b},${this.opacity})`;
-    ctx.fill();
-  }
-}
+})();
 
-const pCount = Math.min(80, Math.floor(window.innerWidth * window.innerHeight / 15000));
-for (let i = 0; i < pCount; i++) particles.push(new Particle());
+// === QR CODES ===
+new QRCode(document.getElementById('qrcode-korek'),{text:'https://kecamataanmajalengka-beep.github.io/korekapi/',width:180,height:180,colorDark:'#7f1d1d',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+new QRCode(document.getElementById('qrcode-panel'),{text:'https://daaiscorekorekapi-png.github.io/panelguru/',width:180,height:180,colorDark:'#92400e',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
 
-function drawConnections() {
-  for (let i = 0; i < particles.length; i++) {
-    for (let j = i + 1; j < particles.length; j++) {
-      const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 120) {
-        ctx.beginPath();
-        ctx.moveTo(particles[i].x, particles[i].y);
-        ctx.lineTo(particles[j].x, particles[j].y);
-        ctx.strokeStyle = `rgba(212,168,67,${(1 - dist / 120) * 0.08})`;
-        ctx.lineWidth = 0.5;
-        ctx.stroke();
-      }
-    }
-  }
-}
-
-function animateParticles() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  particles.forEach(p => { p.update(); p.draw(); });
-  drawConnections();
-  requestAnimationFrame(animateParticles);
-}
-animateParticles();
-
-// ========== SCROLL REVEAL ==========
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
-}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-// ========== ANIMASI ANGKA ==========
-const statObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const el = entry.target;
-      animateNumber(el, parseInt(el.getAttribute('data-target')));
-      statObserver.unobserve(el);
-    }
-  });
-}, { threshold: 0.5 });
-document.querySelectorAll('.stat-number[data-target]').forEach(el => statObserver.observe(el));
-
-function animateNumber(el, target) {
-  const duration = 2000, start = performance.now();
-  function step(now) {
-    const progress = Math.min((now - start) / duration, 1);
-    const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-    const current = Math.floor(eased * target);
-    el.textContent = current.toLocaleString('id-ID');
-    if (progress < 1) { requestAnimationFrame(step); }
-    else { el.textContent = target.toLocaleString('id-ID') + (target === 99 ? '%' : '+'); }
-  }
-  requestAnimationFrame(step);
-}
-
-// ========== SMOOTH SCROLL ==========
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-  anchor.addEventListener('click', function(e) {
-    e.preventDefault();
-    const t = document.querySelector(this.getAttribute('href'));
-    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
+// === NAVBAR ===
+const nav=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+    if(window.scrollY>60){nav.style.background='rgba(10,10,10,0.9)';nav.style.backdropFilter='blur(24px)';nav.style.borderBottom='1px solid rgba(255,255,255,0.05)'}
+    else{nav.style.background='transparent';nav.style.backdropFilter='none';nav.style.borderBottom='none'}
 });
 
-// ========== PARALLAX HERO ==========
-window.addEventListener('scroll', () => {
-  const scrollY = window.scrollY;
-  const hero = document.querySelector('.hero-section');
-  if (hero && scrollY < window.innerHeight) {
-    hero.style.transform = `translateY(${scrollY * 0.15}px)`;
-    hero.style.opacity = 1 - (scrollY / window.innerHeight) * 0.5;
-  }
-});
+// === MOBILE MENU ===
+function toggleMenu(){
+    const m=document.getElementById('mobile-menu');
+    const i=document.getElementById('menu-icon');
+    m.classList.toggle('hidden');
+    i.className=m.classList.contains('hidden')?'fas fa-bars':'fas fa-times';
+}
 
-// ========== CURSOR GLOW ==========
-const glowEl = document.createElement('div');
-glowEl.style.cssText = `
-  position:fixed;width:300px;height:300px;border-radius:50%;
-  background:radial-gradient(circle,rgba(45,138,78,0.06),transparent 70%);
-  pointer-events:none;z-index:0;transform:translate(-50%,-50%);
-  transition:left 0.3s ease,top 0.3s ease;
-`;
-document.body.appendChild(glowEl);
-document.addEventListener('mousemove', (e) => {
-  glowEl.style.left = e.clientX + 'px';
-  glowEl.style.top = e.clientY + 'px';
-});
+// === COUNTER ===
+let counterDone=false;
+function animateCounters(){
+    document.querySelectorAll('.counter-num').forEach(el=>{
+        const t=parseInt(el.dataset.target),dur=2000,start=performance.now();
+        function upd(now){const p=Math.min((now-start)/dur,1),e=1-Math.pow(1-p,4);el.textContent=Math.round(e*t);if(p<1)requestAnimationFrame(upd)}
+        requestAnimationFrame(upd);
+    });
+}
+
+// === REVEAL ON SCROLL ===
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');if(e.target.querySelector('.counter-num')&&!counterDone){counterDone=true;animateCounters()}}})},{threshold:0.1,rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.reveal,.img-reveal').forEach(el=>obs.observe(el));
+
+// === BACK TO TOP ===
+const btt=document.getElementById('backToTop');
+window.addEventListener('scroll',()=>{if(window.scrollY>500){btt.style.opacity='1';btt.style.transform='translateY(0)'}else{btt.style.opacity='0';btt.style.transform='translateY(16px)'}});
+
+// === COPY LINK ===
+function copyLink(url){navigator.clipboard.writeText(url).then(()=>showToast('Link berhasil disalin!')).catch(()=>{const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);showToast('Link berhasil disalin!')})}
+
+// === TOAST ===
+function showToast(msg){const t=document.getElementById('toast');document.getElementById('toast-msg').textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+
+// === LIGHTBOX ===
+function openLightbox(el){document.getElementById('lightbox-img').src=el.querySelector('img').src;document.getElementById('lightbox').classList.remove('hidden');document.body.style.overflow='hidden'}
+function closeLightbox(){document.getElementById('lightbox').classList.add('hidden');document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox()});
+
+// === SMOOTH SCROLL ===
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',function(e){e.preventDefault();const t=document.querySelector(this.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})});
 </script>
 </body>
 </html>
